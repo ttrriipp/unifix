@@ -267,7 +267,7 @@ private fun parseGesuQueueItem(json: String): GesuQueueItem {
 }
 
 private fun jsonObjects(json: String): List<String> {
-    return Regex("""\{[^{}]*}""")
+    return Regex("""\{[^{}]*\}""")
         .findAll(json.substringAfter("\"data\""))
         .map { it.value }
         .filter { it.contains("\"id\"") }
