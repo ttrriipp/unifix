@@ -10,6 +10,9 @@ import kotlinx.coroutines.withContext
 interface MaintenanceRequestApiClient {
     suspend fun loadMasterData(token: String): Result<RequestMasterData>
     suspend fun submitRequest(token: String, draft: MaintenanceRequestDraft): Result<MaintenanceRequestSummary>
+    suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>>
+    suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem>
+    suspend fun assessRequest(token: String, requestId: Long, draft: GesuAssessmentDraft): Result<GesuQueueItem>
 }
 
 class HttpMaintenanceRequestApiClient(
@@ -47,12 +50,73 @@ class HttpMaintenanceRequestApiClient(
         }
     }
 
+    override suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                parseGesuQueueResponse(getJson("$baseUrl/gesu/requests/queue", token)).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val json = patchJson(
+                    url = "$baseUrl/gesu/requests/$requestId/receive",
+                    token = token,
+                    body = """{"remarks":"Request acknowledged from Android."}""",
+                    fallbackMessage = "Unable to receive request.",
+                )
+
+                parseGesuRequestResponse(json).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun assessRequest(
+        token: String,
+        requestId: Long,
+        draft: GesuAssessmentDraft,
+    ): Result<GesuQueueItem> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val json = patchJson(
+                    url = "$baseUrl/gesu/requests/$requestId/assessment",
+                    token = token,
+                    body = """
+                        {
+                          "priority_level": "${draft.priorityLevel}",
+                          "assessment_remarks": "${draft.assessmentRemarks.escapeJson()}"
+                        }
+                    """.trimIndent(),
+                    fallbackMessage = "Unable to assess request.",
+                )
+
+                parseGesuRequestResponse(json).getOrThrow()
+            }
+        }
+    }
+
     private fun getJson(url: String, token: String): String {
         val connection = openConnection(url, token).apply {
             requestMethod = "GET"
         }
 
         return readJson(connection, "Unable to load request data.")
+    }
+
+    private fun patchJson(url: String, token: String, body: String, fallbackMessage: String): String {
+        val connection = openConnection(url, token).apply {
+            requestMethod = "PATCH"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+        }
+
+        OutputStreamWriter(connection.outputStream).use { writer ->
+            writer.write(body)
+        }
+
+        return readJson(connection, fallbackMessage)
     }
 
     private fun openConnection(url: String, token: String): HttpURLConnection {
@@ -80,5 +144,9 @@ class HttpMaintenanceRequestApiClient(
             ?.get(1)
             ?.replace("\\\"", "\"")
             .orEmpty()
+    }
+
+    private fun String.escapeJson(): String {
+        return replace("\\", "\\\\").replace("\"", "\\\"")
     }
 }

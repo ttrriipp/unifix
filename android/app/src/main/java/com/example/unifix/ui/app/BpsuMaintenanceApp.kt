@@ -376,6 +376,13 @@ private fun DashboardShell(
                 maintenanceRequestApiClient = maintenanceRequestApiClient,
             )
         }
+
+        if (role == UserRole.GESU) {
+            GesuQueuePanel(
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+            )
+        }
     }
 }
 

@@ -1,0 +1,133 @@
+package com.example.unifix.ui.app
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.unifix.data.auth.AuthSession
+import com.example.unifix.data.request.GesuQueueItem
+import com.example.unifix.data.request.MaintenanceRequestApiClient
+import com.example.unifix.data.request.validationErrors
+import kotlinx.coroutines.launch
+
+@Composable
+fun GesuQueuePanel(
+    session: AuthSession?,
+    maintenanceRequestApiClient: MaintenanceRequestApiClient,
+    modifier: Modifier = Modifier,
+) {
+    val token = session?.token
+    val coroutineScope = rememberCoroutineScope()
+    var queue by remember { mutableStateOf(previewQueue()) }
+    var selectedRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
+    var actionMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
+    val selectedRequest = queue.firstOrNull { it.id == selectedRequestId } ?: queue.firstOrNull()
+
+    LaunchedEffect(token) {
+        if (token == null) return@LaunchedEffect
+
+        isLoading = true
+        maintenanceRequestApiClient.loadGesuQueue(token)
+            .onSuccess { queue = it }
+            .onFailure { actionMessage = it.message ?: "Unable to load request queue." }
+        isLoading = false
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        GesuSectionHeader(
+            title = "GESU Request Queue",
+            subtitle = "Review submitted requests, receive them, and record assessment priority.",
+        )
+
+        if (isLoading) {
+            StatusBand("Loading request queue...")
+        }
+
+        if (actionMessage != null) {
+            StatusBand(actionMessage.orEmpty(), isError = actionMessage?.startsWith("Unable") == true)
+        }
+
+        GesuQueueList(
+            queue = queue,
+            selectedRequest = selectedRequest,
+            onSelect = { selectedRequestId = it.id },
+        )
+
+        if (selectedRequest != null) {
+            AssessmentPanel(
+                item = selectedRequest,
+                isSaving = isSaving,
+                onReceive = {
+                    if (token == null) {
+                        actionMessage = "Preview mode: receive action is available after login."
+                        return@AssessmentPanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.receiveRequest(token, selectedRequest.id)
+                            .onSuccess { updated ->
+                                queue = queue.replaceItem(updated)
+                                actionMessage = "Request ${updated.requestNumber} marked received."
+                            }
+                            .onFailure { actionMessage = it.message ?: "Unable to receive request." }
+                        isSaving = false
+                    }
+                },
+                onAssess = { draft ->
+                    val errors = draft.validationErrors()
+                    if (errors.isNotEmpty()) {
+                        actionMessage = errors.first()
+                        return@AssessmentPanel
+                    }
+                    if (token == null) {
+                        actionMessage = "Preview mode: assessment is available after login."
+                        return@AssessmentPanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.assessRequest(token, selectedRequest.id, draft)
+                            .onSuccess { updated ->
+                                queue = queue.replaceItem(updated)
+                                actionMessage = "Request ${updated.requestNumber} assessed."
+                            }
+                            .onFailure { actionMessage = it.message ?: "Unable to assess request." }
+                        isSaving = false
+                    }
+                },
+            )
+        }
+    }
+}
+
+private fun List<GesuQueueItem>.replaceItem(updated: GesuQueueItem): List<GesuQueueItem> {
+    return map { if (it.id == updated.id) updated else it }
+        .sortedWith(
+            compareBy<GesuQueueItem> { priorityRank(it.effectivePriority()) }
+                .thenBy { it.createdAt.orEmpty() },
+        )
+}
+
+private fun priorityRank(priority: String): Int {
+    return when (priority) {
+        "emergency" -> 0
+        "high" -> 1
+        "normal" -> 2
+        else -> 3
+    }
+}

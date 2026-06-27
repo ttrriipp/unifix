@@ -45,6 +45,27 @@ data class MaintenanceRequestSummary(
     val contactNumber: String,
 )
 
+data class GesuQueueItem(
+    val id: Long,
+    val requestNumber: String,
+    val office: String?,
+    val category: String?,
+    val requestedBy: String?,
+    val locationBuilding: String,
+    val roomArea: String,
+    val description: String,
+    val urgencyLevel: String,
+    val priorityLevel: String?,
+    val currentStatus: String,
+    val assessmentRemarks: String?,
+    val createdAt: String?,
+)
+
+data class GesuAssessmentDraft(
+    val priorityLevel: String = "normal",
+    val assessmentRemarks: String = "",
+)
+
 fun MaintenanceRequestDraft.validationErrors(): List<String> {
     return buildList {
         if (officeId == null) add("Office is required.")
@@ -54,6 +75,12 @@ fun MaintenanceRequestDraft.validationErrors(): List<String> {
         if (description.isBlank()) add("Problem description is required.")
         if (contactPerson.isBlank()) add("Contact person is required.")
         if (contactNumber.isBlank()) add("Contact number is required.")
+    }
+}
+
+fun GesuAssessmentDraft.validationErrors(): List<String> {
+    return buildList {
+        if (assessmentRemarks.isBlank()) add("Assessment remarks are required.")
     }
 }
 
@@ -109,6 +136,16 @@ fun parseSubmittedRequestResponse(json: String): Result<MaintenanceRequestSummar
     )
 }
 
+fun parseGesuQueueResponse(json: String): Result<List<GesuQueueItem>> = runCatching {
+    jsonObjects(json).map { item ->
+        parseGesuQueueItem(item)
+    }
+}
+
+fun parseGesuRequestResponse(json: String): Result<GesuQueueItem> = runCatching {
+    parseGesuQueueItem(json.substringAfter("\"data\""))
+}
+
 private fun parseOfficeOptions(json: String): List<OfficeOption> {
     return jsonObjects(json).map { item ->
         OfficeOption(
@@ -127,6 +164,24 @@ private fun parseCategoryOptions(json: String): List<CategoryOption> {
             description = optionalJsonString(item, "description"),
         )
     }
+}
+
+private fun parseGesuQueueItem(json: String): GesuQueueItem {
+    return GesuQueueItem(
+        id = requiredJsonLong(json, "id"),
+        requestNumber = requiredJsonString(json, "request_number"),
+        office = optionalJsonString(json, "office"),
+        category = optionalJsonString(json, "category"),
+        requestedBy = optionalJsonString(json, "requested_by"),
+        locationBuilding = requiredJsonString(json, "location_building"),
+        roomArea = requiredJsonString(json, "room_area"),
+        description = requiredJsonString(json, "description"),
+        urgencyLevel = requiredJsonString(json, "urgency_level"),
+        priorityLevel = optionalJsonString(json, "priority_level"),
+        currentStatus = requiredJsonString(json, "current_status"),
+        assessmentRemarks = optionalJsonString(json, "assessment_remarks"),
+        createdAt = optionalJsonString(json, "created_at"),
+    )
 }
 
 private fun jsonObjects(json: String): List<String> {

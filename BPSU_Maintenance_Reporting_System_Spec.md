@@ -1393,6 +1393,29 @@ Result:
 - Receive and assessment status logs are verified.
 - Non-GESU users are rejected from GESU queue and assessment actions.
 
+#### Completed Task 10: Android GESU Queue and Assessment Screens
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added an Android GESU request queue for users with the `gesu` role.
+- Connected the queue screen to `GET /api/v1/gesu/requests/queue`.
+- Added receive action support through `PATCH /api/v1/gesu/requests/{maintenanceRequest}/receive`.
+- Added assessment priority and remarks submission through `PATCH /api/v1/gesu/requests/{maintenanceRequest}/assessment`.
+- Added parser and validation coverage for GESU queue payloads and assessment remarks.
+- Kept the GESU UI aligned with the BPSU style reference: red section header, white work surfaces, restrained gray panels, and compact action controls.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build passed.
+- Manual GESU assessment flow remains pending on a physical device.
+
 ---
 
 ### Task 1: Create project structure
