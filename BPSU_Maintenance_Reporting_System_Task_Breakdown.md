@@ -50,7 +50,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=MasterDataApiTest`, `php artisan test --compact`
 
 - [x] Task 7: Backend Request Submission API
-  Commit: Pending current Task 7 implementation commit
+  Commit: `5213117` - `Add backend request submission API`
   Verification: `php artisan test --compact --filter=RequestSubmissionApiTest`, `php artisan test --compact`
 
 ### Current Verification Baseline
@@ -214,7 +214,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 7 implementation commit
+**Commit:** `5213117`
 
 **Description:** Allow PIC users to submit maintenance requests with required fields, optional photo path support, request number generation, status logging, and SMS log creation.
 
