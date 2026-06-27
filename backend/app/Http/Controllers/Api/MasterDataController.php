@@ -14,7 +14,7 @@ class MasterDataController extends Controller
             'data' => Office::query()
                 ->where('status', 'active')
                 ->orderBy('name')
-                ->get(['id', 'name', 'building', 'contact_person', 'contact_number', 'status']),
+                ->get(['id', 'name', 'building', 'status']),
         ]);
     }
 

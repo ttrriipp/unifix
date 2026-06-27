@@ -53,7 +53,9 @@ test('authenticated users can list active offices and categories', function () {
     $this->withToken($token)
         ->getJson('/api/v1/offices')
         ->assertOk()
-        ->assertJsonPath('data.0.name', 'Pic Office');
+        ->assertJsonPath('data.0.name', 'Pic Office')
+        ->assertJsonMissingPath('data.0.contact_person')
+        ->assertJsonMissingPath('data.0.contact_number');
 
     $this->withToken($token)
         ->getJson('/api/v1/categories')
