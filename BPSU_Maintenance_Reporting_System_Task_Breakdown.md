@@ -54,7 +54,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=RequestSubmissionApiTest`, `php artisan test --compact`
 
 - [x] Task 8: Android PIC Request Submission and Tracking
-  Commit: Pending current Task 8 implementation commit
+  Commit: `4fbf338` - `Add Android PIC request submission`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
@@ -242,7 +242,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 8 implementation commit
+**Commit:** `4fbf338`
 
 **Description:** Build the PIC request submission form, PIC request list, and request detail/status tracking screens.
 
