@@ -719,11 +719,9 @@ Recommended beginner-friendly options:
 - Database: MySQL, PostgreSQL, or Firebase Firestore
 - SMS: SMS gateway API such as Semaphore or another approved provider
 
-Recommended choice for limited time:
-- Android + Firebase Authentication + Firebase Firestore + Firebase Storage + SMS Gateway integration
-
-Alternative choice if traditional database is required:
-- Android + Laravel API + MySQL + SMS Gateway
+Selected MVP implementation stack:
+- Android + Laravel API + MySQL + Laravel Sanctum bearer-token authentication
+- SMS notification handling will be log-first with reusable message templates until the final gateway provider is selected.
 
 ---
 
@@ -753,7 +751,8 @@ Exact commands depend on the selected stack. Initial commands are:
 composer install
 php artisan migrate
 php artisan serve
-php artisan test
+php artisan test --compact
+php artisan test --compact --filter=ApiTokenFoundationTest
 ```
 
 ### If Node.js Backend is Used
@@ -1112,6 +1111,35 @@ Verification:
 
 ## 21. Task Breakdown
 
+### Phase 4 Implementation Progress
+
+Implementation follows the approved Phase 3 task order, starting with the Laravel API foundation before Android integration.
+
+#### Completed Task 1: Backend API/Auth Foundation
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added Laravel Sanctum as the API token-auth dependency.
+- Registered Laravel API routing through `routes/api.php`.
+- Added the Sanctum `personal_access_tokens` migration.
+- Added `HasApiTokens` support to the backend `User` model.
+- Added versioned API foundation endpoints:
+  - `GET /api/v1/health`
+  - `GET /api/v1/me` protected by `auth:sanctum`
+
+Verification:
+```bash
+php artisan test --compact --filter=ApiTokenFoundationTest
+```
+
+Result:
+- 2 tests passed.
+- Authenticated bearer-token access succeeds.
+- Unauthenticated access is rejected.
+
+---
+
 ### Task 1: Create project structure
 
 Acceptance:
@@ -1275,10 +1303,14 @@ The following are already resolved for the MVP:
 
 Remaining questions before implementation:
 1. What exact SMS gateway will be used?
-2. Will Firebase or a traditional backend/database be required by your adviser?
-3. What evaluation instrument will be used: ISO 25010, customized survey, or both?
-4. Will the app language be English only, or English with some Filipino labels?
-5. Who will provide the official list of offices/colleges and personnel?
+2. What evaluation instrument will be used: ISO 25010, customized survey, or both?
+3. Will the app language be English only, or English with some Filipino labels?
+4. Who will provide the official list of offices/colleges and personnel?
+
+Resolved implementation decisions:
+1. Backend/database: **Laravel API with MySQL.**
+2. API authentication: **Laravel Sanctum bearer tokens.**
+3. SMS implementation: **Log-first SMS templates before provider integration.**
 
 ---
 
