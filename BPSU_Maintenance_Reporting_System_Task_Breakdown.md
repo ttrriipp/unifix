@@ -62,7 +62,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=AssessmentQueueApiTest`, `php artisan test --compact`
 
 - [x] Task 10: Android GESU Queue and Assessment Screens
-  Commit: Pending current Task 10 implementation commit
+  Commit: `b7b80ab` - `Add Android GESU assessment queue`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
@@ -297,7 +297,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 10 implementation commit
+**Commit:** `b7b80ab`
 
 **Description:** Build GESU screens for request queue, detail review, receive action, and assessment/priority update.
 
