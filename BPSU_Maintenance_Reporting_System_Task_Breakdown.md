@@ -42,7 +42,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 - [x] Task 5: Android Login Flow
-  Commit: included with this Task 5 implementation update
+  Commit: `0db34e7` - `Connect Android login to Laravel API`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
