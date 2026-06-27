@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminMasterDataController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MaintenanceRequestController;
 use App\Http\Controllers\Api\MasterDataController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,5 +38,9 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('/offices/{office}', [AdminMasterDataController::class, 'updateOffice']);
         Route::post('/categories', [AdminMasterDataController::class, 'storeCategory']);
         Route::patch('/categories/{category}', [AdminMasterDataController::class, 'updateCategory']);
+    });
+
+    Route::middleware(['auth:sanctum', 'role:pic'])->group(function (): void {
+        Route::post('/requests', [MaintenanceRequestController::class, 'store']);
     });
 });

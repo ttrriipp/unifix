@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-6 completed and committed
+**Current status:** Tasks 1-7 completed and committed
 
 ---
 
@@ -49,12 +49,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `d5dcb97` - `Add backend master data APIs`
   Verification: `php artisan test --compact --filter=MasterDataApiTest`, `php artisan test --compact`
 
+- [x] Task 7: Backend Request Submission API
+  Commit: Pending current Task 7 implementation commit
+  Verification: `php artisan test --compact --filter=RequestSubmissionApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 14 tests passed, 64 assertions
+- Latest backend verified result: 17 tests passed, 84 assertions
 
 ---
 
@@ -208,23 +212,25 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 7: Backend Request Submission API
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 7 implementation commit
 
 **Description:** Allow PIC users to submit maintenance requests with required fields, optional photo path support, request number generation, status logging, and SMS log creation.
 
 **Acceptance criteria:**
-- [ ] PIC can submit required request fields.
-- [ ] Backend generates `MR-{YYYY}-{0001}` style request numbers.
-- [ ] New request starts as `submitted`.
-- [ ] Initial status log is created.
-- [ ] SMS log entry is created for the request-submitted event.
+- [x] PIC can submit required request fields.
+- [x] Backend generates `MR-{YYYY}-{0001}` style request numbers.
+- [x] New request starts as `submitted`.
+- [x] Initial status log is created.
+- [x] SMS log entry is created for the request-submitted event.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=RequestSubmissionApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=RequestSubmissionApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Tasks 3 and 6  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -464,9 +470,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 3: Request Submission and Assessment
 
-**Status:** Pending after Tasks 6-10
+**Status:** In progress after Task 7
 
-- [ ] PIC can submit and track requests.
+- [x] PIC can submit requests through the backend API.
+- [ ] PIC can track requests in Android.
 - [ ] GESU can assess and prioritize requests.
 - [ ] Status logs are created for request workflow actions.
 

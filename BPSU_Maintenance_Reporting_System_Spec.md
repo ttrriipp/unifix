@@ -1289,6 +1289,47 @@ Result:
 - Admin users can create and activate/deactivate master data.
 - Non-admin users are rejected from master-data write endpoints.
 
+#### Completed Task 7: Backend Request Submission API
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added a PIC-only request submission endpoint:
+  - `POST /api/v1/requests`
+- Added request persistence for required submission fields:
+  - office
+  - category
+  - location/building
+  - room/area
+  - description
+  - urgency level
+  - preferred schedule
+  - contact person
+  - contact number
+  - optional photo path
+  - optional additional remarks
+- Added generated request numbers using the `MR-{YYYY}-{0001}` format.
+- New requests start as `submitted`.
+- Added initial `request_status_logs` records for submitted requests.
+- Added log-first SMS records for active GESU users on request submission.
+- Added Eloquent models for maintenance requests, request status logs, and SMS logs.
+
+Implementation note:
+- The request table now stores `contact_person`, `contact_number`, and `additional_remarks` because these fields are required by FR-005.
+
+Verification:
+```bash
+php artisan test --compact --filter=RequestSubmissionApiTest
+php artisan test --compact
+```
+
+Result:
+- 17 backend tests passed.
+- PIC users can submit maintenance requests.
+- Non-PIC users are rejected from request submission.
+- Required submission fields are validated.
+- Request submission creates the initial status log and SMS log.
+
 ---
 
 ### Task 1: Create project structure
