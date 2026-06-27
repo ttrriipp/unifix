@@ -1172,6 +1172,34 @@ Result:
 - Domain tables expose the required MVP columns.
 - Seeder creates required roles, categories, offices, and sample active accounts.
 
+#### Completed Task 3: Backend Login and Role Authorization
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added Android-facing authentication endpoints:
+  - `POST /api/v1/auth/login`
+  - `POST /api/v1/auth/logout`
+  - `GET /api/v1/me`
+- Login accepts username, employee ID, or email with password.
+- Active users receive a Laravel Sanctum bearer token.
+- Inactive users are rejected before token creation.
+- Added `role` API middleware for role-protected routes.
+- Added an Admin-only API health route to prove role middleware behavior:
+  - `GET /api/v1/admin/health`
+- Added `Role` and `Office` Eloquent models plus user relationships for auth payloads and role checks.
+
+Verification:
+```bash
+php artisan test --compact --filter=ApiAuthenticationTest
+```
+
+Result:
+- 5 tests passed.
+- Login returns token and role-aware user payload.
+- Logout revokes the active API token.
+- Admin-only routes allow Admin users and reject PIC users.
+
 ---
 
 ### Task 1: Create project structure
