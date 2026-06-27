@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MaintenanceRequest;
 use App\Models\RequestStatusLog;
+use App\Models\SmsLog;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -94,6 +96,56 @@ class GesuRequestController extends Controller
         ]);
     }
 
+    public function schedule(Request $request, MaintenanceRequest $maintenanceRequest)
+    {
+        abort_if($maintenanceRequest->current_status !== 'assessed', 422, 'Only assessed requests can be scheduled.');
+
+        $data = $request->validate([
+            'assigned_to_user_id' => ['required', 'integer'],
+            'scheduled_at' => ['required', 'date'],
+            'schedule_remarks' => ['nullable', 'string'],
+        ]);
+
+        $personnel = User::query()
+            ->whereKey($data['assigned_to_user_id'])
+            ->where('status', 'active')
+            ->whereHas('role', fn ($query) => $query->where('name', 'personnel'))
+            ->first();
+
+        abort_if($personnel === null, 422, 'Assigned user must be an active maintenance personnel account.');
+
+        $oldStatus = $maintenanceRequest->current_status;
+
+        DB::transaction(function () use ($maintenanceRequest, $data, $oldStatus, $request, $personnel): void {
+            $maintenanceRequest->fill([
+                'assigned_to_user_id' => $personnel->id,
+                'scheduled_at' => $data['scheduled_at'],
+                'current_status' => 'scheduled',
+            ]);
+            $maintenanceRequest->save();
+
+            $this->logStatusChange(
+                maintenanceRequest: $maintenanceRequest,
+                oldStatus: $oldStatus,
+                newStatus: 'scheduled',
+                remarks: $data['schedule_remarks'] ?? 'Request scheduled and assigned.',
+                userId: $request->user()->id,
+            );
+
+            SmsLog::query()->create([
+                'request_id' => $maintenanceRequest->id,
+                'recipient_number' => $personnel->contact_number,
+                'message' => "Maintenance request {$maintenanceRequest->request_number} has been assigned to you.",
+                'event_type' => 'request_scheduled',
+                'sending_status' => 'pending',
+            ]);
+        });
+
+        return response()->json([
+            'data' => $this->requestPayload($maintenanceRequest->fresh(['office', 'category', 'requestedBy', 'assignedTo'])),
+        ]);
+    }
+
     private function logStatusChange(
         MaintenanceRequest $maintenanceRequest,
         string $oldStatus,
@@ -128,6 +180,11 @@ class GesuRequestController extends Controller
             'priority_level' => $maintenanceRequest->priority_level,
             'current_status' => $maintenanceRequest->current_status,
             'assessment_remarks' => $maintenanceRequest->assessment_remarks,
+            'assigned_to' => $maintenanceRequest->assignedTo ? [
+                'id' => $maintenanceRequest->assignedTo->id,
+                'name' => $maintenanceRequest->assignedTo->name,
+            ] : null,
+            'scheduled_at' => $maintenanceRequest->scheduled_at?->toISOString(),
             'created_at' => $maintenanceRequest->created_at?->toISOString(),
         ];
     }

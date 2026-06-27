@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-10 completed and committed
+**Current status:** Tasks 1-11 completed and committed
 
 ---
 
@@ -65,12 +65,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `b7b80ab` - `Add Android GESU assessment queue`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
+- [x] Task 11: Backend Scheduling and Assignment
+  Commit: Pending current Task 11 implementation commit
+  Verification: `php artisan test --compact --filter=SchedulingAssignmentApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 21 tests passed, 99 assertions
+- Latest backend verified result: 24 tests passed, 110 assertions
 
 ---
 
@@ -319,22 +323,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 11: Backend Scheduling and Assignment
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 11 implementation commit
 
 **Description:** Add GESU scheduling and personnel assignment endpoints.
 
 **Acceptance criteria:**
-- [ ] GESU can set schedule and assigned maintenance personnel.
-- [ ] Request status changes to `scheduled`.
-- [ ] Assigned personnel can query their assigned tasks.
-- [ ] SMS logs are created for schedule notifications.
+- [x] GESU can set schedule and assigned maintenance personnel.
+- [x] Request status changes to `scheduled`.
+- [x] Assigned personnel can query their assigned tasks.
+- [x] SMS logs are created for schedule notifications.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=SchedulingAssignmentApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=SchedulingAssignmentApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Task 9  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -498,9 +504,9 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 4: Scheduling and Completion
 
-**Status:** Pending after Tasks 11-14
+**Status:** Backend scheduling complete after Task 11; Android scheduling and personnel work updates pending
 
-- [ ] GESU can schedule and assign personnel.
+- [x] GESU can schedule and assign personnel through the backend API.
 - [ ] Personnel can update work and materials.
 - [ ] Requests can reach completed status.
 

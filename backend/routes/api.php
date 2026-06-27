@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\GesuRequestController;
 use App\Http\Controllers\Api\MaintenanceRequestController;
 use App\Http\Controllers\Api\MasterDataController;
+use App\Http\Controllers\Api\PersonnelTaskController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -49,5 +50,10 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/requests/queue', [GesuRequestController::class, 'queue']);
         Route::patch('/requests/{maintenanceRequest}/receive', [GesuRequestController::class, 'receive']);
         Route::patch('/requests/{maintenanceRequest}/assessment', [GesuRequestController::class, 'assess']);
+        Route::patch('/requests/{maintenanceRequest}/schedule', [GesuRequestController::class, 'schedule']);
+    });
+
+    Route::middleware(['auth:sanctum', 'role:personnel'])->prefix('personnel')->group(function (): void {
+        Route::get('/tasks', [PersonnelTaskController::class, 'index']);
     });
 });

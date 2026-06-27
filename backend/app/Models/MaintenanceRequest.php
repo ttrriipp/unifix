@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'contact_number',
     'additional_remarks',
     'assessment_remarks',
+    'assigned_to_user_id',
+    'scheduled_at',
 ])]
 class MaintenanceRequest extends Model
 {
@@ -31,6 +33,7 @@ class MaintenanceRequest extends Model
     {
         return [
             'preferred_schedule' => 'datetime',
+            'scheduled_at' => 'datetime',
         ];
     }
 
@@ -47,6 +50,11 @@ class MaintenanceRequest extends Model
     public function requestedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by_user_id');
+    }
+
+    public function assignedTo(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 
     public function statusLogs(): HasMany

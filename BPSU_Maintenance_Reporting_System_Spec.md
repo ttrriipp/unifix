@@ -1416,6 +1416,33 @@ Result:
 - Android debug build passed.
 - Manual GESU assessment flow remains pending on a physical device.
 
+#### Completed Task 11: Backend Scheduling and Assignment
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added GESU-only schedule endpoint:
+  - `PATCH /api/v1/gesu/requests/{maintenanceRequest}/schedule`
+- Schedule action requires an assessed request, an active maintenance personnel account, and a schedule date/time.
+- Scheduling sets `assigned_to_user_id`, `scheduled_at`, and `current_status` to `scheduled`.
+- Scheduling creates a `request_status_logs` record.
+- Scheduling creates a log-first `sms_logs` record for the assigned personnel notification.
+- Added personnel assigned-task endpoint:
+  - `GET /api/v1/personnel/tasks`
+- Personnel task results are limited to the authenticated personnel user and active assigned work statuses.
+
+Verification:
+```bash
+php artisan test --compact --filter=SchedulingAssignmentApiTest
+php artisan test --compact
+```
+
+Result:
+- 24 backend tests passed.
+- GESU scheduling and assignment are verified.
+- Personnel assigned-task filtering is verified.
+- Non-GESU users are rejected from scheduling actions.
+
 ---
 
 ### Task 1: Create project structure
