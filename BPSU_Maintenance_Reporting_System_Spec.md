@@ -1138,6 +1138,40 @@ Result:
 - Authenticated bearer-token access succeeds.
 - Unauthenticated access is rejected.
 
+#### Completed Task 2: Backend Domain Schema and Seeds
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added Laravel migrations for the MVP maintenance domain:
+  - `roles`
+  - `offices`
+  - `categories`
+  - `maintenance_requests`
+  - `request_status_logs`
+  - `work_updates`
+  - `materials_used`
+  - `sms_logs`
+  - `feedback`
+- Extended `users` with employee ID, username, role, office, contact number, and account status.
+- Seeded the four MVP roles: Admin, GESU, Maintenance Personnel, and PIC.
+- Seeded the nine approved maintenance categories.
+- Seeded starter BPSU offices and sample role-based accounts.
+
+Implementation note:
+- The Laravel backend keeps Laravel's default `users.name` and `users.email` fields and adds the BPSU-specific account fields from the spec.
+- Scheduling is stored as `scheduled_at` in the backend schema to keep date and time together for API use.
+
+Verification:
+```bash
+php artisan test --compact --filter=DomainSchemaTest
+```
+
+Result:
+- 2 tests passed.
+- Domain tables expose the required MVP columns.
+- Seeder creates required roles, categories, offices, and sample active accounts.
+
 ---
 
 ### Task 1: Create project structure
