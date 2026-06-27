@@ -49,6 +49,8 @@ import com.example.unifix.data.auth.AuthApiClient
 import com.example.unifix.data.auth.AuthSession
 import com.example.unifix.data.auth.HttpAuthApiClient
 import com.example.unifix.data.auth.LoginRequest
+import com.example.unifix.data.request.HttpMaintenanceRequestApiClient
+import com.example.unifix.data.request.MaintenanceRequestApiClient
 import com.example.unifix.ui.theme.UnifixTheme
 import kotlinx.coroutines.launch
 
@@ -56,6 +58,7 @@ import kotlinx.coroutines.launch
 fun BpsuMaintenanceApp(
     modifier: Modifier = Modifier,
     authApiClient: AuthApiClient = HttpAuthApiClient(),
+    maintenanceRequestApiClient: MaintenanceRequestApiClient = HttpMaintenanceRequestApiClient(),
 ) {
     val coroutineScope = rememberCoroutineScope()
     var session by remember { mutableStateOf<AuthSession?>(null) }
@@ -101,6 +104,7 @@ fun BpsuMaintenanceApp(
                 DashboardShell(
                     role = dashboardRole,
                     session = session,
+                    maintenanceRequestApiClient = maintenanceRequestApiClient,
                     onSignOut = {
                         session = null
                         previewRole = null
@@ -256,6 +260,12 @@ private fun RolePreviewActions(onPreviewRole: (UserRole) -> Unit) {
             RolePreviewButton("Personnel", UserRole.PERSONNEL, onPreviewRole, Modifier.weight(1f))
             RolePreviewButton("Admin", UserRole.ADMIN, onPreviewRole, Modifier.weight(1f))
         }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            RolePreviewButton("PIC", UserRole.PIC, onPreviewRole, Modifier.weight(1f))
+        }
     }
 }
 
@@ -308,6 +318,7 @@ private fun ApiEndpointNote() {
 private fun DashboardShell(
     role: UserRole,
     session: AuthSession?,
+    maintenanceRequestApiClient: MaintenanceRequestApiClient,
     onSignOut: () -> Unit,
 ) {
     Column(
@@ -357,6 +368,13 @@ private fun DashboardShell(
                     Text("Back to Sign In")
                 }
             }
+        }
+
+        if (role == UserRole.PIC) {
+            PicRequestPanel(
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+            )
         }
     }
 }

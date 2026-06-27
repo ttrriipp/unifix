@@ -1330,6 +1330,41 @@ Result:
 - Required submission fields are validated.
 - Request submission creates the initial status log and SMS log.
 
+#### Completed Task 8: Android PIC Request Submission and Tracking
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added Android request models and parsers for:
+  - office options
+  - category options
+  - submitted maintenance request summaries
+- Added an Android request API client for:
+  - `GET /api/v1/offices`
+  - `GET /api/v1/categories`
+  - `POST /api/v1/requests`
+- Added a PIC request submission panel using English labels and BPSU-style visual treatment:
+  - red section headers
+  - white form surface
+  - restrained gray status bands
+  - compact request tracking rows
+- PIC users can select office and category values from backend master data.
+- Location/building is prefilled from the selected office when available.
+- The form validates required fields before submission.
+- Newly submitted requests appear in a recent request tracking list for the current app session.
+- PIC dashboard preview is available from the login screen for UI review.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build succeeded.
+- Request parser tests cover master-data payloads, submitted request payloads, and required-field validation.
+
 ---
 
 ### Task 1: Create project structure
@@ -1496,13 +1531,13 @@ The following are already resolved for the MVP:
 Remaining questions before implementation:
 1. What exact SMS gateway will be used?
 2. What evaluation instrument will be used: ISO 25010, customized survey, or both?
-3. Will the app language be English only, or English with some Filipino labels?
-4. Who will provide the official list of offices/colleges and personnel?
+3. Who will provide the official list of offices/colleges and personnel?
 
 Resolved implementation decisions:
 1. Backend/database: **Laravel API with MySQL.**
 2. API authentication: **Laravel Sanctum bearer tokens.**
 3. SMS implementation: **Log-first SMS templates before provider integration.**
+4. App language: **English.**
 
 ---
 

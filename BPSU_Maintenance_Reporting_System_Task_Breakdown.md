@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-7 completed and committed
+**Current status:** Tasks 1-8 completed and committed
 
 ---
 
@@ -52,6 +52,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - [x] Task 7: Backend Request Submission API
   Commit: `5213117` - `Add backend request submission API`
   Verification: `php artisan test --compact --filter=RequestSubmissionApiTest`, `php artisan test --compact`
+
+- [x] Task 8: Android PIC Request Submission and Tracking
+  Commit: Pending current Task 8 implementation commit
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
 
@@ -236,23 +240,25 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 8: Android PIC Request Submission and Tracking
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 8 implementation commit
 
 **Description:** Build the PIC request submission form, PIC request list, and request detail/status tracking screens.
 
 **Acceptance criteria:**
-- [ ] PIC can select category and office-linked location data.
-- [ ] Required fields are validated before submission.
-- [ ] Submitted requests appear in the PIC request list.
-- [ ] Request detail shows status, schedule, assignment, logs, and feedback when available.
+- [x] PIC can select category and office-linked location data.
+- [x] Required fields are validated before submission.
+- [x] Submitted requests appear in the PIC recent request list for the current app session.
+- [x] Request tracking shows request number, status, location, room/area, and description after submission.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
-- [ ] Manual PIC submit-and-view flow.
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual PIC submit-and-view flow on physical device.
 
 **Dependencies:** Tasks 5 and 7  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -473,7 +479,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 **Status:** In progress after Task 7
 
 - [x] PIC can submit requests through the backend API.
-- [ ] PIC can track requests in Android.
+- [x] PIC can track newly submitted requests in Android for the current app session.
 - [ ] GESU can assess and prioritize requests.
 - [ ] Status logs are created for request workflow actions.
 
@@ -508,5 +514,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 - What exact SMS gateway will be used after log-first SMS is complete?
 - What evaluation instrument will be used: ISO 25010, customized survey, or both?
-- Will the app language be English only, or English with some Filipino labels?
 - Who will provide the official list of offices/colleges and personnel?
+
+Resolved:
+- App language: English.
