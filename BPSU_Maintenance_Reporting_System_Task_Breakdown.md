@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-8 completed and committed
+**Current status:** Tasks 1-9 completed and committed
 
 ---
 
@@ -57,12 +57,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `4fbf338` - `Add Android PIC request submission`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
+- [x] Task 9: Backend GESU Assessment and Queue
+  Commit: Pending current Task 9 implementation commit
+  Verification: `php artisan test --compact --filter=AssessmentQueueApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 17 tests passed, 84 assertions
+- Latest backend verified result: 21 tests passed, 99 assertions
 
 ---
 
@@ -264,22 +268,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 9: Backend GESU Assessment and Queue
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 9 implementation commit
 
 **Description:** Add GESU endpoints for receiving, assessing, prioritizing, and queueing requests.
 
 **Acceptance criteria:**
-- [ ] GESU can mark submitted requests as received.
-- [ ] GESU can set priority and assessment remarks.
-- [ ] Queue orders Emergency, High, Normal, Low, then earlier submitted first.
-- [ ] Status logs are recorded for receive and assessment actions.
+- [x] GESU can mark submitted requests as received.
+- [x] GESU can set priority and assessment remarks.
+- [x] Queue orders Emergency, High, Normal, Low, then earlier submitted first.
+- [x] Status logs are recorded for receive and assessment actions.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=AssessmentQueueApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=AssessmentQueueApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Task 7  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -476,12 +482,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 3: Request Submission and Assessment
 
-**Status:** In progress after Task 7
+**Status:** Backend complete after Task 9; Android GESU UI pending
 
 - [x] PIC can submit requests through the backend API.
 - [x] PIC can track newly submitted requests in Android for the current app session.
-- [ ] GESU can assess and prioritize requests.
-- [ ] Status logs are created for request workflow actions.
+- [x] GESU can assess and prioritize requests through the backend API.
+- [x] Status logs are created for request workflow actions.
 
 ### Checkpoint 4: Scheduling and Completion
 

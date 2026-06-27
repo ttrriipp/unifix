@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminMasterDataController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\GesuRequestController;
 use App\Http\Controllers\Api\MaintenanceRequestController;
 use App\Http\Controllers\Api\MasterDataController;
 use Illuminate\Support\Facades\Route;
@@ -42,5 +43,11 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'role:pic'])->group(function (): void {
         Route::post('/requests', [MaintenanceRequestController::class, 'store']);
+    });
+
+    Route::middleware(['auth:sanctum', 'role:gesu'])->prefix('gesu')->group(function (): void {
+        Route::get('/requests/queue', [GesuRequestController::class, 'queue']);
+        Route::patch('/requests/{maintenanceRequest}/receive', [GesuRequestController::class, 'receive']);
+        Route::patch('/requests/{maintenanceRequest}/assessment', [GesuRequestController::class, 'assess']);
     });
 });

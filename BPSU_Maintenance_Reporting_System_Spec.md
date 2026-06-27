@@ -1365,6 +1365,34 @@ Result:
 - Android debug build succeeded.
 - Request parser tests cover master-data payloads, submitted request payloads, and required-field validation.
 
+#### Completed Task 9: Backend GESU Assessment and Queue
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added GESU-only queue and assessment endpoints:
+  - `GET /api/v1/gesu/requests/queue`
+  - `PATCH /api/v1/gesu/requests/{maintenanceRequest}/receive`
+  - `PATCH /api/v1/gesu/requests/{maintenanceRequest}/assessment`
+- Queue results include request number, office, category, requester, location, urgency, priority, status, assessment remarks, and creation time.
+- Queue ordering follows Emergency, High, Normal, Low, then earlier submitted first.
+- GESU can mark submitted requests as `received`.
+- GESU can set `priority_level` and `assessment_remarks`, moving requests to `assessed`.
+- Receive and assessment actions create `request_status_logs` records.
+- GESU endpoints are protected by `auth:sanctum` plus the `gesu` role middleware.
+
+Verification:
+```bash
+php artisan test --compact --filter=AssessmentQueueApiTest
+php artisan test --compact
+```
+
+Result:
+- 21 backend tests passed.
+- GESU queue ordering is verified by priority and submission time.
+- Receive and assessment status logs are verified.
+- Non-GESU users are rejected from GESU queue and assessment actions.
+
 ---
 
 ### Task 1: Create project structure

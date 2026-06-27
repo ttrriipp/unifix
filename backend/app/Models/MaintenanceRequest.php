@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'contact_person',
     'contact_number',
     'additional_remarks',
+    'assessment_remarks',
 ])]
 class MaintenanceRequest extends Model
 {
