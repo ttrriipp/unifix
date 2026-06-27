@@ -46,7 +46,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 - [x] Task 6: Backend Master Data APIs
-  Commit: Pending current Task 6 implementation commit
+  Commit: `d5dcb97` - `Add backend master data APIs`
   Verification: `php artisan test --compact --filter=MasterDataApiTest`, `php artisan test --compact`
 
 ### Current Verification Baseline
@@ -187,7 +187,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 6 implementation commit
+**Commit:** `d5dcb97`
 
 **Description:** Add API endpoints for offices, categories, and admin-managed user records.
 
