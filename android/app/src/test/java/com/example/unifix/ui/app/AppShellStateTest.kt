@@ -14,6 +14,6 @@ class AppShellStateTest {
 
     @Test
     fun defaultApiBaseUrl_pointsToLocalLaravelApi() {
-        assertEquals("http://10.0.2.2:8000/api/v1", DefaultApiBaseUrl)
+        assertEquals("http://192.168.254.100:8000/api/v1", DefaultApiBaseUrl)
     }
 }
