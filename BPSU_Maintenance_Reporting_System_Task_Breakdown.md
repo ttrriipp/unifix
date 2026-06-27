@@ -70,7 +70,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=SchedulingAssignmentApiTest`, `php artisan test --compact`
 
 - [x] Task 12: Android Scheduling and Personnel Task List
-  Commit: Pending current Task 12 implementation commit
+  Commit: `45a0c84` - `Add Android scheduling and personnel tasks`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
 
 ### Current Verification Baseline
@@ -352,7 +352,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 12 implementation commit
+**Commit:** `45a0c84`
 
 **Description:** Build GESU scheduling UI and maintenance personnel assigned-task list.
 
