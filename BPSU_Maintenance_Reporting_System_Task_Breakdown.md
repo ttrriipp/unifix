@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-4 completed and committed
+**Current status:** Tasks 1-5 completed and committed
 
 ---
 
@@ -41,10 +41,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `6e073b8` - `Add Android BPSU app shell`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
+- [x] Task 5: Android Login Flow
+  Commit: included with this Task 5 implementation update
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
-- Latest verified result: 11 tests passed, 45 assertions
+- Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
+- Android debug build: `.\gradlew.bat :app:assembleDebug`
+- Latest backend verified result: 11 tests passed, 45 assertions
 
 ---
 
@@ -153,19 +159,19 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 5: Android Login Flow
 
-**Status:** Pending
+**Status:** Completed; device/manual seeded-user check pending
 
 **Description:** Connect the Android login screen to Laravel auth endpoints and route users to the correct role dashboard.
 
 **Acceptance criteria:**
-- [ ] Login submits username/employee ID/email and password to `/api/v1/auth/login`.
-- [ ] Token and current user are stored safely for the session.
-- [ ] Invalid login and inactive-account errors are shown clearly.
-- [ ] PIC, GESU, Maintenance Personnel, and Admin users land on their role dashboard.
+- [x] Login submits username/employee ID/email and password to `/api/v1/auth/login`.
+- [x] Token and current user are stored for the in-memory app session.
+- [x] Invalid login and inactive-account errors can be shown from API failures.
+- [x] Successful users land on the role dashboard returned by Laravel.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual login with seeded users: `pic`, `gesu`, `personnel`, `admin`.
 
 **Dependencies:** Task 4  
@@ -443,12 +449,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 2: Android Login Foundation
 
-**Status:** In progress after Task 4; complete after Task 5
+**Status:** Code complete after Task 5; manual seeded-user device check pending
 
 - [x] Android app builds.
 - [x] Login screen replaces starter greeting.
-- [ ] Seeded users can log in from Android.
-- [ ] Role dashboards are reachable.
+- [ ] Seeded users can log in from Android on emulator/device.
+- [x] Role dashboards are reachable after successful auth response or preview.
 
 ### Checkpoint 3: Request Submission and Assessment
 

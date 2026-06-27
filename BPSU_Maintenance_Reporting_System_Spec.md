@@ -1226,6 +1226,37 @@ Result:
 - Android debug build succeeded.
 - Starter greeting was removed from the main experience.
 
+#### Completed Task 5: Android Login Flow
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added Android auth request/session/user models matching the Laravel login response.
+- Added a small platform HTTP auth client that posts to `POST /api/v1/auth/login`.
+- Added login response parsing for Sanctum token, user profile, and MVP role.
+- Added internet permission for Android API access.
+- Wired the login screen to:
+  - submit username/employee ID/email and password
+  - show loading state
+  - show API/login errors
+  - keep the returned token in the in-memory session
+  - route successful users to the role dashboard returned by the backend
+- Kept role dashboard previews available for UI review before a backend server/device is running.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build succeeded.
+- Login response parser validates the Laravel auth payload.
+
+Manual verification pending:
+- Run Laravel locally and log in from an emulator/device using seeded users: `pic`, `gesu`, `personnel`, and `admin`.
+
 ---
 
 ### Task 1: Create project structure

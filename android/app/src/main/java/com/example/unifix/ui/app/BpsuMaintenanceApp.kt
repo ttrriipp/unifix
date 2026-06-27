@@ -30,6 +30,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,11 +45,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.unifix.R
+import com.example.unifix.data.auth.AuthApiClient
+import com.example.unifix.data.auth.AuthSession
+import com.example.unifix.data.auth.HttpAuthApiClient
+import com.example.unifix.data.auth.LoginRequest
 import com.example.unifix.ui.theme.UnifixTheme
+import kotlinx.coroutines.launch
 
 @Composable
-fun BpsuMaintenanceApp(modifier: Modifier = Modifier) {
-    var selectedRole by rememberSaveable { mutableStateOf<UserRole?>(null) }
+fun BpsuMaintenanceApp(
+    modifier: Modifier = Modifier,
+    authApiClient: AuthApiClient = HttpAuthApiClient(),
+) {
+    val coroutineScope = rememberCoroutineScope()
+    var session by remember { mutableStateOf<AuthSession?>(null) }
+    var previewRole by rememberSaveable { mutableStateOf<UserRole?>(null) }
+    var isSigningIn by rememberSaveable { mutableStateOf(false) }
+    var signInError by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Surface(
@@ -56,12 +70,42 @@ fun BpsuMaintenanceApp(modifier: Modifier = Modifier) {
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background,
         ) {
-            if (selectedRole == null) {
-                LoginShell(onPreviewRole = { selectedRole = it })
+            val dashboardRole = session?.user?.role ?: previewRole
+
+            if (dashboardRole == null) {
+                LoginShell(
+                    isSigningIn = isSigningIn,
+                    signInError = signInError,
+                    onLogin = { login, password ->
+                        isSigningIn = true
+                        signInError = null
+
+                        coroutineScope.launch {
+                            val result = authApiClient.login(LoginRequest(login = login, password = password))
+
+                            result
+                                .onSuccess {
+                                    session = it
+                                    previewRole = null
+                                }
+                                .onFailure {
+                                    signInError = it.message ?: "Unable to sign in."
+                                }
+
+                            isSigningIn = false
+                        }
+                    },
+                    onPreviewRole = { previewRole = it },
+                )
             } else {
                 DashboardShell(
-                    role = selectedRole!!,
-                    onSignOut = { selectedRole = null },
+                    role = dashboardRole,
+                    session = session,
+                    onSignOut = {
+                        session = null
+                        previewRole = null
+                        signInError = null
+                    },
                 )
             }
         }
@@ -69,7 +113,12 @@ fun BpsuMaintenanceApp(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LoginShell(onPreviewRole: (UserRole) -> Unit) {
+private fun LoginShell(
+    isSigningIn: Boolean,
+    signInError: String?,
+    onLogin: (String, String) -> Unit,
+    onPreviewRole: (UserRole) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -78,7 +127,12 @@ private fun LoginShell(onPreviewRole: (UserRole) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         AppHeader()
-        LoginCard(onPreviewRole = onPreviewRole)
+        LoginCard(
+            isSigningIn = isSigningIn,
+            signInError = signInError,
+            onLogin = onLogin,
+            onPreviewRole = onPreviewRole,
+        )
         ApiEndpointNote()
     }
 }
@@ -120,9 +174,15 @@ private fun AppHeader() {
 }
 
 @Composable
-private fun LoginCard(onPreviewRole: (UserRole) -> Unit) {
+private fun LoginCard(
+    isSigningIn: Boolean,
+    signInError: String?,
+    onLogin: (String, String) -> Unit,
+    onPreviewRole: (UserRole) -> Unit,
+) {
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    val canSignIn = login.isNotBlank() && password.isNotBlank() && !isSigningIn
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -159,13 +219,21 @@ private fun LoginCard(onPreviewRole: (UserRole) -> Unit) {
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
             )
+            if (signInError != null) {
+                Text(
+                    text = signInError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Button(
-                onClick = { onPreviewRole(UserRole.PIC) },
+                onClick = { onLogin(login.trim(), password) },
                 modifier = Modifier.fillMaxWidth(),
+                enabled = canSignIn,
                 contentPadding = PaddingValues(vertical = 12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
             ) {
-                Text("Preview PIC Dashboard")
+                Text(if (isSigningIn) "Signing in..." else "Sign in")
             }
             RolePreviewActions(onPreviewRole = onPreviewRole)
         }
@@ -176,7 +244,7 @@ private fun LoginCard(onPreviewRole: (UserRole) -> Unit) {
 private fun RolePreviewActions(onPreviewRole: (UserRole) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            text = "Role dashboard previews",
+            text = "Preview role dashboards",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -237,7 +305,11 @@ private fun ApiEndpointNote() {
 }
 
 @Composable
-private fun DashboardShell(role: UserRole, onSignOut: () -> Unit) {
+private fun DashboardShell(
+    role: UserRole,
+    session: AuthSession?,
+    onSignOut: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -266,6 +338,13 @@ private fun DashboardShell(role: UserRole, onSignOut: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (session != null) {
+                    Text(
+                        text = "Signed in as ${session.user.name}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(modifier = Modifier.height(4.dp))
                 StatusRow("Requests", "Ready for API connection")
                 StatusRow("Notifications", "SMS log-first backend enabled")
