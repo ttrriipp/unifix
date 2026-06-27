@@ -95,7 +95,8 @@ test('gesu can schedule assessed requests and assign active personnel', function
         ])
         ->assertOk()
         ->assertJsonPath('data.current_status', 'scheduled')
-        ->assertJsonPath('data.assigned_to.id', $personnel->id)
+        ->assertJsonPath('data.assigned_to_id', $personnel->id)
+        ->assertJsonPath('data.assigned_to_name', $personnel->name)
         ->assertJsonPath('data.scheduled_at', '2026-06-28T09:30:00.000000Z');
 
     $this->assertDatabaseHas('maintenance_requests', [
@@ -118,6 +119,40 @@ test('gesu can schedule assessed requests and assign active personnel', function
         'event_type' => 'request_scheduled',
         'sending_status' => 'pending',
     ]);
+});
+
+test('gesu can list active personnel for scheduling', function () {
+    $gesu = createSchedulingUser('gesu');
+    createSchedulingUser('personnel', [
+        'employee_id' => 'PERSONNEL-SCHEDULE-003',
+        'username' => 'personnel-schedule-3',
+        'name' => 'Active Personnel',
+        'contact_number' => '09175556666',
+    ]);
+    createSchedulingUser('personnel', [
+        'employee_id' => 'PERSONNEL-SCHEDULE-INACTIVE',
+        'username' => 'personnel-schedule-inactive',
+        'name' => 'Inactive Personnel',
+        'status' => 'inactive',
+    ]);
+
+    $token = $gesu->createToken('test-device')->plainTextToken;
+
+    $this->withToken($token)
+        ->getJson('/api/v1/gesu/personnel')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.name', 'Active Personnel')
+        ->assertJsonPath('data.0.contact_number', '09175556666');
+});
+
+test('non gesu users cannot list personnel for scheduling', function () {
+    $pic = createSchedulingUser('pic');
+    $token = $pic->createToken('test-device')->plainTextToken;
+
+    $this->withToken($token)
+        ->getJson('/api/v1/gesu/personnel')
+        ->assertForbidden();
 });
 
 test('personnel can query only their assigned scheduled tasks', function () {

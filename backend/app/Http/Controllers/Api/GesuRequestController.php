@@ -35,6 +35,25 @@ class GesuRequestController extends Controller
         ]);
     }
 
+    public function personnel()
+    {
+        $personnel = User::query()
+            ->with('office')
+            ->where('status', 'active')
+            ->whereHas('role', fn ($query) => $query->where('name', 'personnel'))
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'data' => $personnel->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'office' => $user->office?->name,
+                'contact_number' => $user->contact_number,
+            ]),
+        ]);
+    }
+
     public function receive(Request $request, MaintenanceRequest $maintenanceRequest)
     {
         abort_if($maintenanceRequest->current_status !== 'submitted', 422, 'Only submitted requests can be marked received.');
@@ -180,10 +199,8 @@ class GesuRequestController extends Controller
             'priority_level' => $maintenanceRequest->priority_level,
             'current_status' => $maintenanceRequest->current_status,
             'assessment_remarks' => $maintenanceRequest->assessment_remarks,
-            'assigned_to' => $maintenanceRequest->assignedTo ? [
-                'id' => $maintenanceRequest->assignedTo->id,
-                'name' => $maintenanceRequest->assignedTo->name,
-            ] : null,
+            'assigned_to_id' => $maintenanceRequest->assignedTo?->id,
+            'assigned_to_name' => $maintenanceRequest->assignedTo?->name,
             'scheduled_at' => $maintenanceRequest->scheduled_at?->toISOString(),
             'created_at' => $maintenanceRequest->created_at?->toISOString(),
         ];

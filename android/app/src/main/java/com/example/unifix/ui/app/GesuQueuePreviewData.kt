@@ -1,6 +1,7 @@
 package com.example.unifix.ui.app
 
 import com.example.unifix.data.request.GesuQueueItem
+import com.example.unifix.data.request.PersonnelOption
 
 internal fun previewQueue(): List<GesuQueueItem> {
     return listOf(
@@ -17,6 +18,27 @@ internal fun previewQueue(): List<GesuQueueItem> {
             priorityLevel = "emergency",
             currentStatus = "received",
             assessmentRemarks = null,
+            assignedToId = null,
+            assignedToName = null,
+            scheduledAt = null,
+            createdAt = null,
+        ),
+        GesuQueueItem(
+            id = 3,
+            requestNumber = "MR-2026-0003",
+            office = "Administration Office",
+            category = "Building / Classroom / Structural",
+            requestedBy = "Office PIC",
+            locationBuilding = "Administration Building",
+            roomArea = "Lobby",
+            description = "Door hinge needs replacement.",
+            urgencyLevel = "normal",
+            priorityLevel = "high",
+            currentStatus = "assessed",
+            assessmentRemarks = "Ready for morning assignment.",
+            assignedToId = null,
+            assignedToName = null,
+            scheduledAt = null,
             createdAt = null,
         ),
         GesuQueueItem(
@@ -32,7 +54,21 @@ internal fun previewQueue(): List<GesuQueueItem> {
             priorityLevel = "normal",
             currentStatus = "submitted",
             assessmentRemarks = null,
+            assignedToId = null,
+            assignedToName = null,
+            scheduledAt = null,
             createdAt = null,
+        ),
+    )
+}
+
+internal fun previewPersonnelOptions(): List<PersonnelOption> {
+    return listOf(
+        PersonnelOption(
+            id = 7,
+            name = "Maintenance Personnel",
+            office = "General Services Unit",
+            contactNumber = "09175556666",
         ),
     )
 }

@@ -1443,6 +1443,36 @@ Result:
 - Personnel assigned-task filtering is verified.
 - Non-GESU users are rejected from scheduling actions.
 
+#### Completed Task 12: Android Scheduling and Personnel Task List
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added GESU personnel listing support for the Android scheduling selector:
+  - `GET /api/v1/gesu/personnel`
+- Flattened scheduled assignment fields in GESU request payloads for mobile parsing:
+  - `assigned_to_id`
+  - `assigned_to_name`
+  - `scheduled_at`
+- Added Android models, validation, and parsers for personnel options, schedule drafts, scheduled request data, and personnel tasks.
+- Added GESU schedule controls below the request assessment panel.
+- Added personnel assigned-task panel for maintenance personnel users.
+- Kept the scheduling and personnel panels aligned with the existing BPSU-styled Android UI: red section headers, white work cards, compact controls, and gray status bands.
+
+Verification:
+```bash
+php artisan test --compact --filter=SchedulingAssignmentApiTest
+php artisan test --compact
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Backend tests passed: 26 tests, 116 assertions.
+- Android unit tests passed.
+- Android debug build passed.
+- Manual GESU-to-personnel assignment flow remains pending on a physical device.
+
 ---
 
 ### Task 1: Create project structure

@@ -58,12 +58,41 @@ data class GesuQueueItem(
     val priorityLevel: String?,
     val currentStatus: String,
     val assessmentRemarks: String?,
+    val assignedToId: Long?,
+    val assignedToName: String?,
+    val scheduledAt: String?,
     val createdAt: String?,
 )
 
 data class GesuAssessmentDraft(
     val priorityLevel: String = "normal",
     val assessmentRemarks: String = "",
+)
+
+data class PersonnelOption(
+    val id: Long,
+    val name: String,
+    val office: String?,
+    val contactNumber: String?,
+)
+
+data class GesuScheduleDraft(
+    val assignedToUserId: Long? = null,
+    val scheduledAt: String = "",
+    val scheduleRemarks: String = "",
+)
+
+data class PersonnelTaskItem(
+    val id: Long,
+    val requestNumber: String,
+    val office: String?,
+    val category: String?,
+    val locationBuilding: String,
+    val roomArea: String,
+    val description: String,
+    val priorityLevel: String?,
+    val currentStatus: String,
+    val scheduledAt: String?,
 )
 
 fun MaintenanceRequestDraft.validationErrors(): List<String> {
@@ -82,6 +111,28 @@ fun GesuAssessmentDraft.validationErrors(): List<String> {
     return buildList {
         if (assessmentRemarks.isBlank()) add("Assessment remarks are required.")
     }
+}
+
+fun GesuScheduleDraft.validationErrors(): List<String> {
+    return buildList {
+        if (assignedToUserId == null) add("Maintenance personnel is required.")
+        if (scheduledAt.isBlank()) add("Schedule date/time is required.")
+    }
+}
+
+fun GesuScheduleDraft.toJson(): String {
+    val remarksLine = scheduleRemarks.trim().takeIf { it.isNotBlank() }?.let {
+        """"schedule_remarks": "${it.escapeJson()}","""
+    }.orEmpty()
+
+    return """
+        {
+          "assigned_to_user_id": $assignedToUserId,
+          "scheduled_at": "${scheduledAt.trim().escapeJson()}",
+          $remarksLine
+          "client": "android"
+        }
+    """.trimIndent()
 }
 
 fun MaintenanceRequestDraft.toJson(): String {
@@ -146,6 +197,34 @@ fun parseGesuRequestResponse(json: String): Result<GesuQueueItem> = runCatching 
     parseGesuQueueItem(json.substringAfter("\"data\""))
 }
 
+fun parsePersonnelOptionsResponse(json: String): Result<List<PersonnelOption>> = runCatching {
+    jsonObjects(json).map { item ->
+        PersonnelOption(
+            id = requiredJsonLong(item, "id"),
+            name = requiredJsonString(item, "name"),
+            office = optionalJsonString(item, "office"),
+            contactNumber = optionalJsonString(item, "contact_number"),
+        )
+    }
+}
+
+fun parsePersonnelTasksResponse(json: String): Result<List<PersonnelTaskItem>> = runCatching {
+    jsonObjects(json).map { item ->
+        PersonnelTaskItem(
+            id = requiredJsonLong(item, "id"),
+            requestNumber = requiredJsonString(item, "request_number"),
+            office = optionalJsonString(item, "office"),
+            category = optionalJsonString(item, "category"),
+            locationBuilding = requiredJsonString(item, "location_building"),
+            roomArea = requiredJsonString(item, "room_area"),
+            description = requiredJsonString(item, "description"),
+            priorityLevel = optionalJsonString(item, "priority_level"),
+            currentStatus = requiredJsonString(item, "current_status"),
+            scheduledAt = optionalJsonString(item, "scheduled_at"),
+        )
+    }
+}
+
 private fun parseOfficeOptions(json: String): List<OfficeOption> {
     return jsonObjects(json).map { item ->
         OfficeOption(
@@ -180,6 +259,9 @@ private fun parseGesuQueueItem(json: String): GesuQueueItem {
         priorityLevel = optionalJsonString(json, "priority_level"),
         currentStatus = requiredJsonString(json, "current_status"),
         assessmentRemarks = optionalJsonString(json, "assessment_remarks"),
+        assignedToId = optionalJsonLong(json, "assigned_to_id"),
+        assignedToName = optionalJsonString(json, "assigned_to_name"),
+        scheduledAt = optionalJsonString(json, "scheduled_at"),
         createdAt = optionalJsonString(json, "created_at"),
     )
 }
@@ -205,8 +287,12 @@ private fun optionalJsonString(json: String, key: String): String? {
 }
 
 private fun requiredJsonLong(json: String, key: String): Long {
+    return optionalJsonLong(json, key) ?: error("Missing JSON number: $key")
+}
+
+private fun optionalJsonLong(json: String, key: String): Long? {
     val pattern = Regex(""""$key"\s*:\s*(\d+)""")
-    return pattern.find(json)?.groupValues?.get(1)?.toLong() ?: error("Missing JSON number: $key")
+    return pattern.find(json)?.groupValues?.get(1)?.toLong()
 }
 
 private fun String.escapeJson(): String {

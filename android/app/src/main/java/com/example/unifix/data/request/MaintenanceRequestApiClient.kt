@@ -11,8 +11,11 @@ interface MaintenanceRequestApiClient {
     suspend fun loadMasterData(token: String): Result<RequestMasterData>
     suspend fun submitRequest(token: String, draft: MaintenanceRequestDraft): Result<MaintenanceRequestSummary>
     suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>>
+    suspend fun loadPersonnelOptions(token: String): Result<List<PersonnelOption>>
     suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem>
     suspend fun assessRequest(token: String, requestId: Long, draft: GesuAssessmentDraft): Result<GesuQueueItem>
+    suspend fun scheduleRequest(token: String, requestId: Long, draft: GesuScheduleDraft): Result<GesuQueueItem>
+    suspend fun loadPersonnelTasks(token: String): Result<List<PersonnelTaskItem>>
 }
 
 class HttpMaintenanceRequestApiClient(
@@ -58,6 +61,14 @@ class HttpMaintenanceRequestApiClient(
         }
     }
 
+    override suspend fun loadPersonnelOptions(token: String): Result<List<PersonnelOption>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                parsePersonnelOptionsResponse(getJson("$baseUrl/gesu/personnel", token)).getOrThrow()
+            }
+        }
+    }
+
     override suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem> {
         return withContext(Dispatchers.IO) {
             runCatching {
@@ -93,6 +104,33 @@ class HttpMaintenanceRequestApiClient(
                 )
 
                 parseGesuRequestResponse(json).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun scheduleRequest(
+        token: String,
+        requestId: Long,
+        draft: GesuScheduleDraft,
+    ): Result<GesuQueueItem> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val json = patchJson(
+                    url = "$baseUrl/gesu/requests/$requestId/schedule",
+                    token = token,
+                    body = draft.toJson(),
+                    fallbackMessage = "Unable to schedule request.",
+                )
+
+                parseGesuRequestResponse(json).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun loadPersonnelTasks(token: String): Result<List<PersonnelTaskItem>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                parsePersonnelTasksResponse(getJson("$baseUrl/personnel/tasks", token)).getOrThrow()
             }
         }
     }

@@ -47,6 +47,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'role:gesu'])->prefix('gesu')->group(function (): void {
+        Route::get('/personnel', [GesuRequestController::class, 'personnel']);
         Route::get('/requests/queue', [GesuRequestController::class, 'queue']);
         Route::patch('/requests/{maintenanceRequest}/receive', [GesuRequestController::class, 'receive']);
         Route::patch('/requests/{maintenanceRequest}/assessment', [GesuRequestController::class, 'assess']);

@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.example.unifix.data.auth.AuthSession
 import com.example.unifix.data.request.GesuQueueItem
 import com.example.unifix.data.request.MaintenanceRequestApiClient
+import com.example.unifix.data.request.PersonnelOption
 import com.example.unifix.data.request.validationErrors
 import kotlinx.coroutines.launch
 
@@ -32,15 +33,22 @@ fun GesuQueuePanel(
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var actionMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
+    var personnelOptions by remember { mutableStateOf(previewPersonnelOptions()) }
     val selectedRequest = queue.firstOrNull { it.id == selectedRequestId } ?: queue.firstOrNull()
 
     LaunchedEffect(token) {
         if (token == null) return@LaunchedEffect
 
         isLoading = true
-        maintenanceRequestApiClient.loadGesuQueue(token)
+        val queueResult = maintenanceRequestApiClient.loadGesuQueue(token)
+        val personnelResult = maintenanceRequestApiClient.loadPersonnelOptions(token)
+
+        queueResult
             .onSuccess { queue = it }
             .onFailure { actionMessage = it.message ?: "Unable to load request queue." }
+        personnelResult
+            .onSuccess { personnelOptions = it }
+            .onFailure { actionMessage = it.message ?: "Unable to load personnel list." }
         isLoading = false
     }
 
@@ -107,6 +115,36 @@ fun GesuQueuePanel(
                                 actionMessage = "Request ${updated.requestNumber} assessed."
                             }
                             .onFailure { actionMessage = it.message ?: "Unable to assess request." }
+                        isSaving = false
+                    }
+                },
+            )
+        }
+
+        if (selectedRequest != null) {
+            SchedulePanel(
+                item = selectedRequest,
+                personnelOptions = personnelOptions,
+                isSaving = isSaving,
+                onSchedule = { draft ->
+                    val errors = draft.validationErrors()
+                    if (errors.isNotEmpty()) {
+                        actionMessage = errors.first()
+                        return@SchedulePanel
+                    }
+                    if (token == null) {
+                        actionMessage = "Preview mode: scheduling is available after login."
+                        return@SchedulePanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.scheduleRequest(token, selectedRequest.id, draft)
+                            .onSuccess { updated ->
+                                queue = queue.replaceItem(updated)
+                                actionMessage = "Request ${updated.requestNumber} scheduled."
+                            }
+                            .onFailure { actionMessage = it.message ?: "Unable to schedule request." }
                         isSaving = false
                     }
                 },

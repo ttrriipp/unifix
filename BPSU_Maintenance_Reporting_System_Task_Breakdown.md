@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-11 completed and committed
+**Current status:** Tasks 1-12 completed and committed
 
 ---
 
@@ -69,12 +69,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `5163c75` - `Add backend scheduling assignment API`
   Verification: `php artisan test --compact --filter=SchedulingAssignmentApiTest`, `php artisan test --compact`
 
+- [x] Task 12: Android Scheduling and Personnel Task List
+  Commit: Pending current Task 12 implementation commit
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 24 tests passed, 110 assertions
+- Latest backend verified result: 26 tests passed, 116 assertions
 
 ---
 
@@ -346,22 +350,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 12: Android Scheduling and Personnel Task List
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 12 implementation commit
 
 **Description:** Build GESU scheduling UI and maintenance personnel assigned-task list.
 
 **Acceptance criteria:**
-- [ ] GESU can choose scheduled date/time and personnel.
-- [ ] Personnel users see only their assigned scheduled tasks.
-- [ ] Scheduled request details show assignment and schedule data.
+- [x] GESU can choose scheduled date/time and personnel.
+- [x] Personnel users see only their assigned scheduled tasks.
+- [x] Scheduled request details show assignment and schedule data.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
-- [ ] Manual GESU-to-personnel assignment flow.
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual GESU-to-personnel assignment flow on physical device.
 
 **Dependencies:** Tasks 10-11  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -504,9 +510,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 4: Scheduling and Completion
 
-**Status:** Backend scheduling complete after Task 11; Android scheduling and personnel work updates pending
+**Status:** Scheduling and personnel task list implemented through Task 12; personnel work updates pending
 
-- [x] GESU can schedule and assign personnel through the backend API.
+- [x] GESU can schedule and assign personnel through the backend API and Android UI.
+- [x] Personnel can view assigned scheduled tasks.
 - [ ] Personnel can update work and materials.
 - [ ] Requests can reach completed status.
 

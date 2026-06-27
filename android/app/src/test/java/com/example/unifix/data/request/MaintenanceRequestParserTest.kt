@@ -116,4 +116,97 @@ class MaintenanceRequestParserTest {
 
         assertEquals(listOf("Assessment remarks are required."), draft.validationErrors())
     }
+
+    @Test
+    fun parsePersonnelOptionsResponse_readsActivePersonnelOptions() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 7,
+                  "name": "Maintenance Personnel",
+                  "office": "General Services Unit",
+                  "contact_number": "09175556666"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parsePersonnelOptionsResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals(7L, result.getOrThrow().single().id)
+        assertEquals("Maintenance Personnel", result.getOrThrow().single().name)
+    }
+
+    @Test
+    fun gesuScheduleDraftValidation_requiresPersonnelAndSchedule() {
+        val draft = GesuScheduleDraft()
+
+        assertEquals(
+            listOf("Maintenance personnel is required.", "Schedule date/time is required."),
+            draft.validationErrors(),
+        )
+    }
+
+    @Test
+    fun parseGesuRequestResponse_readsScheduleAndAssignmentFields() {
+        val json = """
+            {
+              "data": {
+                "id": 12,
+                "request_number": "MR-2026-0002",
+                "office": "College of Engineering and Architecture",
+                "category": "Electrical",
+                "requested_by": "Office PIC",
+                "location_building": "CEA Building",
+                "room_area": "Room 201",
+                "description": "Light fixture is flickering.",
+                "urgency_level": "normal",
+                "priority_level": "high",
+                "current_status": "scheduled",
+                "assessment_remarks": "Ready for schedule.",
+                "assigned_to_id": 7,
+                "assigned_to_name": "Maintenance Personnel",
+                "scheduled_at": "2026-06-28T09:30:00.000000Z",
+                "created_at": "2026-06-27T08:00:00.000000Z"
+              }
+            }
+        """.trimIndent()
+
+        val result = parseGesuRequestResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("scheduled", result.getOrThrow().currentStatus)
+        assertEquals(7L, result.getOrThrow().assignedToId)
+        assertEquals("Maintenance Personnel", result.getOrThrow().assignedToName)
+    }
+
+    @Test
+    fun parsePersonnelTasksResponse_readsAssignedTasks() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 33,
+                  "request_number": "MR-2026-SCHED-002",
+                  "office": "General Services Unit",
+                  "category": "Building / Classroom / Structural",
+                  "location_building": "Administration Building",
+                  "room_area": "Lobby",
+                  "description": "Door hinge needs replacement.",
+                  "priority_level": "high",
+                  "current_status": "scheduled",
+                  "scheduled_at": "2026-06-28T09:30:00.000000Z"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parsePersonnelTasksResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("MR-2026-SCHED-002", result.getOrThrow().single().requestNumber)
+        assertEquals("scheduled", result.getOrThrow().single().currentStatus)
+    }
 }

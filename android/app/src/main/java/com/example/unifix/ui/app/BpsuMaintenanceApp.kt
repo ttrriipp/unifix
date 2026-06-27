@@ -383,6 +383,13 @@ private fun DashboardShell(
                 maintenanceRequestApiClient = maintenanceRequestApiClient,
             )
         }
+
+        if (role == UserRole.PERSONNEL) {
+            PersonnelTasksPanel(
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+            )
+        }
     }
 }
 
