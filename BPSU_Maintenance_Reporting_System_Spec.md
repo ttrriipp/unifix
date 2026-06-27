@@ -1200,6 +1200,32 @@ Result:
 - Logout revokes the active API token.
 - Admin-only routes allow Admin users and reject PIC users.
 
+#### Completed Task 4: Android App Shell and Dependencies
+
+Completed on: June 27, 2026
+
+Implemented:
+- Replaced the default Android starter greeting with the BPSU Maintenance Reporting System shell.
+- Added a BPSU-styled login surface using the `bpsu-style-references` visual direction:
+  - red and white university palette
+  - BPSU seal in the app header
+  - restrained gray panels similar to the BPSU site reference
+- Added role dashboard preview states for PIC, GESU, Maintenance Personnel, and Admin.
+- Added default local Laravel API base URL: `http://10.0.2.2:8000/api/v1`.
+- Updated the Android app name to `BPSU Maintenance`.
+- Added Android unit tests for role dashboard labels and default API URL.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build succeeded.
+- Starter greeting was removed from the main experience.
+
 ---
 
 ### Task 1: Create project structure

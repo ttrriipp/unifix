@@ -2,10 +2,14 @@ package com.example.unifix.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+val BpsuRed = Color(0xFFA90000)
+val BpsuDarkRed = Color(0xFF6F0000)
+val BpsuGold = Color(0xFFE3B23C)
+val BpsuSurface = Color(0xFFFFFBFA)
+val BpsuSurfaceVariant = Color(0xFFF3E8E8)
+val BpsuText = Color(0xFF241A1A)
+val BpsuMutedText = Color(0xFF6D5D5D)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+val BpsuRedDarkMode = Color(0xFFFFB4A8)
+val BpsuSurfaceDark = Color(0xFF1E1717)
+val BpsuSurfaceVariantDark = Color(0xFF3A2D2D)

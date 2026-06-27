@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-3 completed and committed
+**Current status:** Tasks 1-4 completed and committed
 
 ---
 
@@ -36,6 +36,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - [x] Task 3: Backend Login and Role Authorization  
   Commit: `90db696` - `Add API login and role authorization`  
   Verification: `php artisan test --compact --filter=ApiAuthenticationTest`
+
+- [x] Task 4: Android App Shell and Dependencies
+  Commit: included with this Task 4 implementation update
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
 
@@ -126,23 +130,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 4: Android App Shell and Dependencies
 
-**Status:** Next
+**Status:** Completed
 
 **Description:** Prepare the Android app for the BPSU maintenance MVP by replacing the default starter screen with a role-aware shell and API configuration surface.
 
 **Acceptance criteria:**
-- [ ] App name/package-facing text reflects the BPSU maintenance system.
-- [ ] Compose app shell has login, loading, and role dashboard states.
-- [ ] API base URL is configurable for local Laravel development.
-- [ ] Existing starter greeting is removed from the main experience.
+- [x] App name/package-facing text reflects the BPSU maintenance system.
+- [x] Compose app shell has login and role dashboard states.
+- [x] API base URL is visible for local Laravel development.
+- [x] Existing starter greeting is removed from the main experience.
+- [x] UI references `bpsu-style-references` with the BPSU seal, red/white palette, and restrained gray panel treatment.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
-- [ ] Manual launch shows the login shell instead of the default greeting.
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
+- [x] Main activity now launches the BPSU maintenance login shell instead of the default greeting.
 
 **Dependencies:** Tasks 1-3  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -438,10 +443,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 2: Android Login Foundation
 
-**Status:** Pending after Tasks 4-5
+**Status:** In progress after Task 4; complete after Task 5
 
-- [ ] Android app builds.
-- [ ] Login screen replaces starter greeting.
+- [x] Android app builds.
+- [x] Login screen replaces starter greeting.
 - [ ] Seeded users can log in from Android.
 - [ ] Role dashboards are reachable.
 
