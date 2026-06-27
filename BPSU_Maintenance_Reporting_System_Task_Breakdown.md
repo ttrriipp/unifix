@@ -38,7 +38,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=ApiAuthenticationTest`
 
 - [x] Task 4: Android App Shell and Dependencies
-  Commit: included with this Task 4 implementation update
+  Commit: `6e073b8` - `Add Android BPSU app shell`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
