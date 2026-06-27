@@ -1254,8 +1254,40 @@ Result:
 - Android debug build succeeded.
 - Login response parser validates the Laravel auth payload.
 
-Manual verification pending:
-- Run Laravel locally and log in from an emulator/device using seeded users: `pic`, `gesu`, `personnel`, and `admin`.
+Manual verification:
+- Seeded users can log in from a physical Android device using the local Laravel API.
+
+#### Completed Task 6: Backend Master Data APIs
+
+Completed on: June 27, 2026
+
+Implemented:
+- Added authenticated list endpoints:
+  - `GET /api/v1/offices`
+  - `GET /api/v1/categories`
+- Added Admin-only master-data endpoints:
+  - `GET /api/v1/admin/users`
+  - `POST /api/v1/admin/users`
+  - `PATCH /api/v1/admin/users/{user}`
+  - `POST /api/v1/admin/offices`
+  - `PATCH /api/v1/admin/offices/{office}`
+  - `POST /api/v1/admin/categories`
+  - `PATCH /api/v1/admin/categories/{category}`
+- Added a `Category` model.
+- Added master-data validation for unique names/user identifiers and active/inactive statuses.
+- Kept write operations protected by `auth:sanctum` plus the `admin` role middleware.
+
+Verification:
+```bash
+php artisan test --compact --filter=MasterDataApiTest
+php artisan test --compact
+```
+
+Result:
+- 14 backend tests passed.
+- Authenticated users can list active offices and categories.
+- Admin users can create and activate/deactivate master data.
+- Non-admin users are rejected from master-data write endpoints.
 
 ---
 

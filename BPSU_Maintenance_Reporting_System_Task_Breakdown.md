@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-5 completed and committed
+**Current status:** Tasks 1-6 completed and committed
 
 ---
 
@@ -45,12 +45,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `0db34e7` - `Connect Android login to Laravel API`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
+- [x] Task 6: Backend Master Data APIs
+  Commit: Pending current Task 6 implementation commit
+  Verification: `php artisan test --compact --filter=MasterDataApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 11 tests passed, 45 assertions
+- Latest backend verified result: 14 tests passed, 64 assertions
 
 ---
 
@@ -159,7 +163,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 5: Android Login Flow
 
-**Status:** Completed; device/manual seeded-user check pending
+**Status:** Completed; physical-device seeded-user login verified
 
 **Description:** Connect the Android login screen to Laravel auth endpoints and route users to the correct role dashboard.
 
@@ -172,7 +176,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 **Verification:**
 - [x] `.\gradlew.bat :app:testDebugUnitTest`
 - [x] `.\gradlew.bat :app:assembleDebug`
-- [ ] Manual login with seeded users: `pic`, `gesu`, `personnel`, `admin`.
+- [x] Manual login with seeded users from a physical Android device.
 
 **Dependencies:** Task 4  
 **Estimated scope:** Medium
@@ -181,22 +185,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 6: Backend Master Data APIs
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 6 implementation commit
 
 **Description:** Add API endpoints for offices, categories, and admin-managed user records.
 
 **Acceptance criteria:**
-- [ ] Offices and categories can be listed by authenticated users.
-- [ ] Admin can create and update users, offices, and categories.
-- [ ] Admin can activate/deactivate users, offices, and categories.
-- [ ] Role middleware prevents non-admin master-data writes.
+- [x] Offices and categories can be listed by authenticated users.
+- [x] Admin can create and update users, offices, and categories.
+- [x] Admin can activate/deactivate users, offices, and categories.
+- [x] Role middleware prevents non-admin master-data writes.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=MasterDataApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=MasterDataApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Tasks 2-3  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -449,11 +455,11 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 2: Android Login Foundation
 
-**Status:** Code complete after Task 5; manual seeded-user device check pending
+**Status:** Completed
 
 - [x] Android app builds.
 - [x] Login screen replaces starter greeting.
-- [ ] Seeded users can log in from Android on emulator/device.
+- [x] Seeded users can log in from Android on a physical device.
 - [x] Role dashboards are reachable after successful auth response or preview.
 
 ### Checkpoint 3: Request Submission and Assessment

@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AdminMasterDataController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MasterDataController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -16,12 +18,24 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/offices', [MasterDataController::class, 'offices']);
+        Route::get('/categories', [MasterDataController::class, 'categories']);
     });
 
-    Route::middleware(['auth:sanctum', 'role:admin'])->get('/admin/health', function () {
-        return response()->json([
-            'status' => 'ok',
-            'area' => 'admin',
-        ]);
+    Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function (): void {
+        Route::get('/health', function () {
+            return response()->json([
+                'status' => 'ok',
+                'area' => 'admin',
+            ]);
+        });
+
+        Route::get('/users', [AdminMasterDataController::class, 'users']);
+        Route::post('/users', [AdminMasterDataController::class, 'storeUser']);
+        Route::patch('/users/{user}', [AdminMasterDataController::class, 'updateUser']);
+        Route::post('/offices', [AdminMasterDataController::class, 'storeOffice']);
+        Route::patch('/offices/{office}', [AdminMasterDataController::class, 'updateOffice']);
+        Route::post('/categories', [AdminMasterDataController::class, 'storeCategory']);
+        Route::patch('/categories/{category}', [AdminMasterDataController::class, 'updateCategory']);
     });
 });
