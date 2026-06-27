@@ -1,0 +1,488 @@
+# Implementation Task Breakdown: BPSU Maintenance Reporting System
+
+**Source spec:** `BPSU_Maintenance_Reporting_System_Spec.md`  
+**Updated:** June 27, 2026  
+**Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
+**SMS decision:** Log-first SMS templates before provider integration  
+**Current status:** Tasks 1-3 completed and committed
+
+---
+
+## Overview
+
+This task breakdown is the standalone Phase 3 task plan for implementing the approved MVP. It follows dependency order and keeps work in verifiable slices:
+
+1. Backend foundation and contracts first.
+2. Android app shell and login next.
+3. Request lifecycle features after authentication is stable.
+4. Reports and SMS logging after core request flow exists.
+
+The Android app remains the only user-facing MVP client. The Laravel backend provides API authentication, role checks, persistence, request workflow APIs, reports, and SMS logging.
+
+---
+
+## Applied Updates
+
+### Completed
+
+- [x] Task 1: Backend API/Auth Foundation  
+  Commit: `787cdfa` - `Implement Laravel API auth foundation`  
+  Verification: `php artisan test --compact --filter=ApiTokenFoundationTest`
+
+- [x] Task 2: Backend Domain Schema and Seeds  
+  Commit: `443df80` - `Add maintenance domain schema and seeds`  
+  Verification: `php artisan test --compact --filter=DomainSchemaTest`
+
+- [x] Task 3: Backend Login and Role Authorization  
+  Commit: `90db696` - `Add API login and role authorization`  
+  Verification: `php artisan test --compact --filter=ApiAuthenticationTest`
+
+### Current Verification Baseline
+
+- Backend full suite: `php artisan test --compact`
+- Latest verified result: 11 tests passed, 45 assertions
+
+---
+
+## Architecture Decisions
+
+- Android uses Kotlin + Jetpack Compose.
+- Backend uses Laravel 13 with versioned routes under `/api/v1`.
+- Auth uses Laravel Sanctum bearer tokens for Android API requests.
+- Roles are `admin`, `gesu`, `personnel`, and `pic`.
+- GESU Staff and Foreman are represented by one `gesu` role for the MVP.
+- Backend stores schedule as `scheduled_at` to keep date and time together.
+- SMS is first implemented as durable `sms_logs` records and templates; sending provider integration comes later.
+
+---
+
+## Task List
+
+## Task 1: Backend API/Auth Foundation
+
+**Status:** Completed  
+**Commit:** `787cdfa`
+
+**Description:** Establish the Laravel API foundation, install Sanctum, register API routing, publish token storage, and prove bearer-token access works.
+
+**Acceptance criteria:**
+- [x] Laravel Sanctum is installed and configured.
+- [x] Versioned API routing exists under `/api/v1`.
+- [x] `GET /api/v1/health` returns a basic API health response.
+- [x] `GET /api/v1/me` is protected by `auth:sanctum`.
+
+**Verification:**
+- [x] `php artisan test --compact --filter=ApiTokenFoundationTest`
+- [x] `php artisan test --compact`
+
+**Dependencies:** None  
+**Estimated scope:** Completed
+
+---
+
+## Task 2: Backend Domain Schema and Seeds
+
+**Status:** Completed  
+**Commit:** `443df80`
+
+**Description:** Add the MVP database schema and baseline seed records required by the request lifecycle.
+
+**Acceptance criteria:**
+- [x] Domain tables exist for roles, offices, categories, requests, status logs, work updates, materials, SMS logs, and feedback.
+- [x] Users include employee ID, username, role, office, contact number, and status fields.
+- [x] Seeder creates MVP roles, approved categories, starter offices, and sample accounts.
+
+**Verification:**
+- [x] `php artisan test --compact --filter=DomainSchemaTest`
+- [x] `php artisan test --compact`
+
+**Dependencies:** Task 1  
+**Estimated scope:** Completed
+
+---
+
+## Task 3: Backend Login and Role Authorization
+
+**Status:** Completed  
+**Commit:** `90db696`
+
+**Description:** Implement Android-facing login/logout, authenticated profile payloads, and role-based API middleware.
+
+**Acceptance criteria:**
+- [x] Active users can log in using username, employee ID, or email.
+- [x] Login returns a Sanctum bearer token and role-aware user payload.
+- [x] Inactive users cannot log in.
+- [x] Logout revokes the current API token.
+- [x] Role middleware allows required roles and rejects other roles.
+
+**Verification:**
+- [x] `php artisan test --compact --filter=ApiAuthenticationTest`
+- [x] `php artisan test --compact`
+
+**Dependencies:** Tasks 1-2  
+**Estimated scope:** Completed
+
+---
+
+## Task 4: Android App Shell and Dependencies
+
+**Status:** Next
+
+**Description:** Prepare the Android app for the BPSU maintenance MVP by replacing the default starter screen with a role-aware shell and API configuration surface.
+
+**Acceptance criteria:**
+- [ ] App name/package-facing text reflects the BPSU maintenance system.
+- [ ] Compose app shell has login, loading, and role dashboard states.
+- [ ] API base URL is configurable for local Laravel development.
+- [ ] Existing starter greeting is removed from the main experience.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual launch shows the login shell instead of the default greeting.
+
+**Dependencies:** Tasks 1-3  
+**Estimated scope:** Medium
+
+---
+
+## Task 5: Android Login Flow
+
+**Status:** Pending
+
+**Description:** Connect the Android login screen to Laravel auth endpoints and route users to the correct role dashboard.
+
+**Acceptance criteria:**
+- [ ] Login submits username/employee ID/email and password to `/api/v1/auth/login`.
+- [ ] Token and current user are stored safely for the session.
+- [ ] Invalid login and inactive-account errors are shown clearly.
+- [ ] PIC, GESU, Maintenance Personnel, and Admin users land on their role dashboard.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual login with seeded users: `pic`, `gesu`, `personnel`, `admin`.
+
+**Dependencies:** Task 4  
+**Estimated scope:** Medium
+
+---
+
+## Task 6: Backend Master Data APIs
+
+**Status:** Pending
+
+**Description:** Add API endpoints for offices, categories, and admin-managed user records.
+
+**Acceptance criteria:**
+- [ ] Offices and categories can be listed by authenticated users.
+- [ ] Admin can create and update users, offices, and categories.
+- [ ] Admin can activate/deactivate users, offices, and categories.
+- [ ] Role middleware prevents non-admin master-data writes.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=MasterDataApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Tasks 2-3  
+**Estimated scope:** Medium
+
+---
+
+## Task 7: Backend Request Submission API
+
+**Status:** Pending
+
+**Description:** Allow PIC users to submit maintenance requests with required fields, optional photo path support, request number generation, status logging, and SMS log creation.
+
+**Acceptance criteria:**
+- [ ] PIC can submit required request fields.
+- [ ] Backend generates `MR-{YYYY}-{0001}` style request numbers.
+- [ ] New request starts as `submitted`.
+- [ ] Initial status log is created.
+- [ ] SMS log entry is created for the request-submitted event.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=RequestSubmissionApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Tasks 3 and 6  
+**Estimated scope:** Medium
+
+---
+
+## Task 8: Android PIC Request Submission and Tracking
+
+**Status:** Pending
+
+**Description:** Build the PIC request submission form, PIC request list, and request detail/status tracking screens.
+
+**Acceptance criteria:**
+- [ ] PIC can select category and office-linked location data.
+- [ ] Required fields are validated before submission.
+- [ ] Submitted requests appear in the PIC request list.
+- [ ] Request detail shows status, schedule, assignment, logs, and feedback when available.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual PIC submit-and-view flow.
+
+**Dependencies:** Tasks 5 and 7  
+**Estimated scope:** Medium
+
+---
+
+## Task 9: Backend GESU Assessment and Queue
+
+**Status:** Pending
+
+**Description:** Add GESU endpoints for receiving, assessing, prioritizing, and queueing requests.
+
+**Acceptance criteria:**
+- [ ] GESU can mark submitted requests as received.
+- [ ] GESU can set priority and assessment remarks.
+- [ ] Queue orders Emergency, High, Normal, Low, then earlier submitted first.
+- [ ] Status logs are recorded for receive and assessment actions.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=AssessmentQueueApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Task 7  
+**Estimated scope:** Medium
+
+---
+
+## Task 10: Android GESU Queue and Assessment Screens
+
+**Status:** Pending
+
+**Description:** Build GESU screens for request queue, detail review, receive action, and assessment/priority update.
+
+**Acceptance criteria:**
+- [ ] GESU sees all submitted and active requests.
+- [ ] Queue display follows backend priority/date ordering.
+- [ ] GESU can mark received and submit assessment details.
+- [ ] UI prevents PIC/personnel accounts from accessing GESU actions.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual GESU assessment flow.
+
+**Dependencies:** Tasks 5 and 9  
+**Estimated scope:** Medium
+
+---
+
+## Task 11: Backend Scheduling and Assignment
+
+**Status:** Pending
+
+**Description:** Add GESU scheduling and personnel assignment endpoints.
+
+**Acceptance criteria:**
+- [ ] GESU can set schedule and assigned maintenance personnel.
+- [ ] Request status changes to `scheduled`.
+- [ ] Assigned personnel can query their assigned tasks.
+- [ ] SMS logs are created for schedule notifications.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=SchedulingAssignmentApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Task 9  
+**Estimated scope:** Medium
+
+---
+
+## Task 12: Android Scheduling and Personnel Task List
+
+**Status:** Pending
+
+**Description:** Build GESU scheduling UI and maintenance personnel assigned-task list.
+
+**Acceptance criteria:**
+- [ ] GESU can choose scheduled date/time and personnel.
+- [ ] Personnel users see only their assigned scheduled tasks.
+- [ ] Scheduled request details show assignment and schedule data.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual GESU-to-personnel assignment flow.
+
+**Dependencies:** Tasks 10-11  
+**Estimated scope:** Medium
+
+---
+
+## Task 13: Backend Work Updates, Materials, and Completion
+
+**Status:** Pending
+
+**Description:** Add personnel endpoints for starting work, recording action taken, recording materials used, and marking requests completed.
+
+**Acceptance criteria:**
+- [ ] Assigned personnel can mark a request `in_progress`.
+- [ ] Assigned personnel can add work updates and materials used.
+- [ ] Action taken is required before marking completed.
+- [ ] Completed requests become available for PIC confirmation.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=WorkUpdateApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Task 11  
+**Estimated scope:** Medium
+
+---
+
+## Task 14: Android Personnel Work Update Flow
+
+**Status:** Pending
+
+**Description:** Build maintenance personnel screens for task progress, action taken, materials used, and completion.
+
+**Acceptance criteria:**
+- [ ] Personnel can start assigned scheduled work.
+- [ ] Personnel can record action taken and remarks.
+- [ ] Personnel can add materials used.
+- [ ] Personnel can mark completed only after required action details exist.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual personnel work completion flow.
+
+**Dependencies:** Tasks 12-13  
+**Estimated scope:** Medium
+
+---
+
+## Task 15: Backend Feedback and Reports
+
+**Status:** Pending
+
+**Description:** Add PIC completion confirmation/reopen endpoints and filtered report endpoints for GESU/Admin.
+
+**Acceptance criteria:**
+- [ ] PIC can confirm completed requests.
+- [ ] PIC can reopen unsatisfactory completed requests.
+- [ ] Feedback rating and remarks are saved.
+- [ ] GESU/Admin reports filter by date, office, category, status, priority, and personnel.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=FeedbackReportsApiTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Task 13  
+**Estimated scope:** Medium
+
+---
+
+## Task 16: Android Feedback and Reports Screens
+
+**Status:** Pending
+
+**Description:** Build PIC feedback/confirmation screens and basic filtered reports for GESU/Admin.
+
+**Acceptance criteria:**
+- [ ] PIC can confirm, rate, remark, or reopen completed work.
+- [ ] GESU/Admin can filter report data.
+- [ ] Report rows include request number, office, category, status, priority, dates, personnel, action taken, materials, and feedback when available.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual submit-to-report end-to-end flow.
+
+**Dependencies:** Tasks 14-15  
+**Estimated scope:** Medium
+
+---
+
+## Task 17: SMS Template and Failure Handling Pass
+
+**Status:** Pending
+
+**Description:** Centralize SMS message templates and ensure all MVP notification events create durable logs without blocking request processing.
+
+**Acceptance criteria:**
+- [ ] SMS templates exist for submitted, emergency, scheduled, in-progress, completed, and confirmed events.
+- [ ] SMS logs include recipient, message, event type, sending status, and timestamp.
+- [ ] Failed SMS sending or fake-driver failure does not roll back request workflow changes.
+- [ ] Provider-specific gateway integration remains isolated for future replacement.
+
+**Verification:**
+- [ ] `php artisan test --compact --filter=SmsNotificationTest`
+- [ ] `php artisan test --compact`
+
+**Dependencies:** Tasks 7, 11, 13, and 15  
+**Estimated scope:** Medium
+
+---
+
+## Checkpoints
+
+### Checkpoint 1: Backend Foundation
+
+**Status:** Completed
+
+- [x] Sanctum API auth works.
+- [x] MVP domain schema exists.
+- [x] Seeded roles and starter accounts exist.
+- [x] Login/logout and role checks work.
+- [x] Backend suite passes.
+
+### Checkpoint 2: Android Login Foundation
+
+**Status:** Pending after Tasks 4-5
+
+- [ ] Android app builds.
+- [ ] Login screen replaces starter greeting.
+- [ ] Seeded users can log in from Android.
+- [ ] Role dashboards are reachable.
+
+### Checkpoint 3: Request Submission and Assessment
+
+**Status:** Pending after Tasks 6-10
+
+- [ ] PIC can submit and track requests.
+- [ ] GESU can assess and prioritize requests.
+- [ ] Status logs are created for request workflow actions.
+
+### Checkpoint 4: Scheduling and Completion
+
+**Status:** Pending after Tasks 11-14
+
+- [ ] GESU can schedule and assign personnel.
+- [ ] Personnel can update work and materials.
+- [ ] Requests can reach completed status.
+
+### Checkpoint 5: MVP Completion
+
+**Status:** Pending after Tasks 15-17
+
+- [ ] PIC can confirm or reopen completed requests.
+- [ ] Reports can be filtered by MVP criteria.
+- [ ] SMS logs are created for major events.
+- [ ] Backend and Android verification commands pass.
+
+---
+
+## Parallelization Notes
+
+- Safe to parallelize after Task 5: Android UI polish for role dashboards and backend master-data API tests.
+- Must remain sequential: database migrations, request lifecycle status rules, and API contracts used by Android.
+- Needs coordination: request/assessment/scheduling API response shapes before Android screens are wired to them.
+
+---
+
+## Open Questions
+
+- What exact SMS gateway will be used after log-first SMS is complete?
+- What evaluation instrument will be used: ISO 25010, customized survey, or both?
+- Will the app language be English only, or English with some Filipino labels?
+- Who will provide the official list of offices/colleges and personnel?
