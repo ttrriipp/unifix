@@ -480,7 +480,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 ## Task 17: SMS Template and Failure Handling Pass
 
 **Status:** Completed
-**Commit:** Pending implementation commit
+**Commit:** `621ad06`
 
 **Description:** Centralize SMS message templates and ensure all MVP notification events create durable logs without blocking request processing.
 
