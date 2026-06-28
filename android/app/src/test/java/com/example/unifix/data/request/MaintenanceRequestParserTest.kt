@@ -209,4 +209,60 @@ class MaintenanceRequestParserTest {
         assertEquals("MR-2026-SCHED-002", result.getOrThrow().single().requestNumber)
         assertEquals("scheduled", result.getOrThrow().single().currentStatus)
     }
+
+    @Test
+    fun workUpdateDraftValidation_requiresActionTaken() {
+        val draft = WorkUpdateDraft()
+
+        assertEquals(listOf("Action taken is required."), draft.validationErrors())
+    }
+
+    @Test
+    fun workUpdateDraftJson_includesMaterials() {
+        val draft = WorkUpdateDraft(
+            actionTaken = "Replaced damaged hinge.",
+            remarks = "Door now closes properly.",
+            materials = listOf(
+                MaterialDraft(
+                    materialName = "Door hinge",
+                    quantity = "2",
+                    unit = "pcs",
+                    remarks = "Heavy duty",
+                ),
+            ),
+        )
+
+        val json = draft.toJson()
+
+        assertTrue(json.contains(""""action_taken": "Replaced damaged hinge.""""))
+        assertTrue(json.contains(""""material_name": "Door hinge""""))
+        assertTrue(json.contains(""""quantity": 2"""))
+    }
+
+    @Test
+    fun parsePersonnelTaskResponse_readsCompletedTask() {
+        val json = """
+            {
+              "data": {
+                "id": 33,
+                "request_number": "MR-2026-SCHED-002",
+                "office": "General Services Unit",
+                "category": "Building / Classroom / Structural",
+                "location_building": "Administration Building",
+                "room_area": "Lobby",
+                "description": "Door hinge needs replacement.",
+                "priority_level": "high",
+                "current_status": "completed",
+                "scheduled_at": "2026-06-28T09:30:00.000000Z",
+                "completion_date": "2026-06-28T11:30:00.000000Z"
+              }
+            }
+        """.trimIndent()
+
+        val result = parsePersonnelTaskResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("completed", result.getOrThrow().currentStatus)
+        assertEquals("2026-06-28T11:30:00.000000Z", result.getOrThrow().completionDate)
+    }
 }

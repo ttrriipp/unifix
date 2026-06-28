@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -15,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.example.unifix.data.auth.AuthSession
 import com.example.unifix.data.request.MaintenanceRequestApiClient
 import com.example.unifix.data.request.PersonnelTaskItem
+import com.example.unifix.data.request.validationErrors
+import kotlinx.coroutines.launch
 
 @Composable
 fun PersonnelTasksPanel(
@@ -23,9 +26,14 @@ fun PersonnelTasksPanel(
     modifier: Modifier = Modifier,
 ) {
     val token = session?.token
+    val coroutineScope = rememberCoroutineScope()
     var tasks by remember { mutableStateOf(previewPersonnelTasks()) }
+    var selectedTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isLoading by rememberSaveable { mutableStateOf(false) }
+    var isSaving by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
+    var hasRecordedAction by rememberSaveable { mutableStateOf(false) }
+    val selectedTask = tasks.firstOrNull { it.id == selectedTaskId } ?: tasks.firstOrNull()
 
     LaunchedEffect(token) {
         if (token == null) return@LaunchedEffect
@@ -54,8 +62,83 @@ fun PersonnelTasksPanel(
             StatusBand(message.orEmpty(), isError = message?.startsWith("Unable") == true)
         }
 
-        PersonnelTaskList(tasks)
+        PersonnelTaskList(
+            tasks = tasks,
+            selectedTask = selectedTask,
+            onSelect = {
+                selectedTaskId = it.id
+                hasRecordedAction = false
+            },
+        )
+
+        if (selectedTask != null) {
+            PersonnelWorkPanel(
+                task = selectedTask,
+                hasRecordedAction = hasRecordedAction,
+                isSaving = isSaving,
+                onStart = { remarks ->
+                    if (token == null) {
+                        message = "Preview mode: start action is available after login."
+                        return@PersonnelWorkPanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.startPersonnelTask(token, selectedTask.id, remarks)
+                            .onSuccess { updated ->
+                                tasks = tasks.replaceTask(updated)
+                                message = "Task ${updated.requestNumber} started."
+                            }
+                            .onFailure { message = it.message ?: "Unable to start task." }
+                        isSaving = false
+                    }
+                },
+                onRecordUpdate = { draft ->
+                    val errors = draft.validationErrors()
+                    if (errors.isNotEmpty()) {
+                        message = errors.first()
+                        return@PersonnelWorkPanel
+                    }
+                    if (token == null) {
+                        message = "Preview mode: work update is available after login."
+                        return@PersonnelWorkPanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.submitWorkUpdate(token, selectedTask.id, draft)
+                            .onSuccess {
+                                hasRecordedAction = true
+                                message = "Work update recorded for ${selectedTask.requestNumber}."
+                            }
+                            .onFailure { message = it.message ?: "Unable to record work update." }
+                        isSaving = false
+                    }
+                },
+                onComplete = { remarks ->
+                    if (token == null) {
+                        message = "Preview mode: completion is available after login."
+                        return@PersonnelWorkPanel
+                    }
+
+                    isSaving = true
+                    coroutineScope.launch {
+                        maintenanceRequestApiClient.completePersonnelTask(token, selectedTask.id, remarks)
+                            .onSuccess { updated ->
+                                tasks = tasks.replaceTask(updated)
+                                message = "Task ${updated.requestNumber} marked completed."
+                            }
+                            .onFailure { message = it.message ?: "Unable to complete task." }
+                        isSaving = false
+                    }
+                },
+            )
+        }
     }
+}
+
+private fun List<PersonnelTaskItem>.replaceTask(updated: PersonnelTaskItem): List<PersonnelTaskItem> {
+    return map { if (it.id == updated.id) updated else it }
 }
 
 private fun previewPersonnelTasks(): List<PersonnelTaskItem> {
@@ -71,6 +154,7 @@ private fun previewPersonnelTasks(): List<PersonnelTaskItem> {
             priorityLevel = "high",
             currentStatus = "scheduled",
             scheduledAt = "2026-06-28T09:30:00.000000Z",
+            completionDate = null,
         ),
     )
 }

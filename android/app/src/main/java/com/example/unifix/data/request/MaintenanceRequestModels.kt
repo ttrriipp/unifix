@@ -93,6 +93,20 @@ data class PersonnelTaskItem(
     val priorityLevel: String?,
     val currentStatus: String,
     val scheduledAt: String?,
+    val completionDate: String?,
+)
+
+data class MaterialDraft(
+    val materialName: String = "",
+    val quantity: String = "",
+    val unit: String = "",
+    val remarks: String = "",
+)
+
+data class WorkUpdateDraft(
+    val actionTaken: String = "",
+    val remarks: String = "",
+    val materials: List<MaterialDraft> = emptyList(),
 )
 
 fun MaintenanceRequestDraft.validationErrors(): List<String> {
@@ -131,6 +145,38 @@ fun GesuScheduleDraft.toJson(): String {
           "scheduled_at": "${scheduledAt.trim().escapeJson()}",
           $remarksLine
           "client": "android"
+        }
+    """.trimIndent()
+}
+
+fun WorkUpdateDraft.validationErrors(): List<String> {
+    return buildList {
+        if (actionTaken.isBlank()) add("Action taken is required.")
+        materials.forEachIndexed { index, material ->
+            if (material.materialName.isBlank()) add("Material ${index + 1} name is required.")
+            if (material.quantity.toDoubleOrNull() == null) add("Material ${index + 1} quantity must be a number.")
+            if (material.unit.isBlank()) add("Material ${index + 1} unit is required.")
+        }
+    }
+}
+
+fun WorkUpdateDraft.toJson(): String {
+    val materialsJson = materials.joinToString(separator = ",") { material ->
+        """
+            {
+              "material_name": "${material.materialName.trim().escapeJson()}",
+              "quantity": ${material.quantity.trim()},
+              "unit": "${material.unit.trim().escapeJson()}",
+              "remarks": "${material.remarks.trim().escapeJson()}"
+            }
+        """.trimIndent()
+    }
+
+    return """
+        {
+          "action_taken": "${actionTaken.trim().escapeJson()}",
+          "remarks": "${remarks.trim().escapeJson()}",
+          "materials": [$materialsJson]
         }
     """.trimIndent()
 }
@@ -210,19 +256,12 @@ fun parsePersonnelOptionsResponse(json: String): Result<List<PersonnelOption>> =
 
 fun parsePersonnelTasksResponse(json: String): Result<List<PersonnelTaskItem>> = runCatching {
     jsonObjects(json).map { item ->
-        PersonnelTaskItem(
-            id = requiredJsonLong(item, "id"),
-            requestNumber = requiredJsonString(item, "request_number"),
-            office = optionalJsonString(item, "office"),
-            category = optionalJsonString(item, "category"),
-            locationBuilding = requiredJsonString(item, "location_building"),
-            roomArea = requiredJsonString(item, "room_area"),
-            description = requiredJsonString(item, "description"),
-            priorityLevel = optionalJsonString(item, "priority_level"),
-            currentStatus = requiredJsonString(item, "current_status"),
-            scheduledAt = optionalJsonString(item, "scheduled_at"),
-        )
+        parsePersonnelTaskItem(item)
     }
+}
+
+fun parsePersonnelTaskResponse(json: String): Result<PersonnelTaskItem> = runCatching {
+    parsePersonnelTaskItem(json.substringAfter("\"data\""))
 }
 
 private fun parseOfficeOptions(json: String): List<OfficeOption> {
@@ -263,6 +302,22 @@ private fun parseGesuQueueItem(json: String): GesuQueueItem {
         assignedToName = optionalJsonString(json, "assigned_to_name"),
         scheduledAt = optionalJsonString(json, "scheduled_at"),
         createdAt = optionalJsonString(json, "created_at"),
+    )
+}
+
+private fun parsePersonnelTaskItem(json: String): PersonnelTaskItem {
+    return PersonnelTaskItem(
+        id = requiredJsonLong(json, "id"),
+        requestNumber = requiredJsonString(json, "request_number"),
+        office = optionalJsonString(json, "office"),
+        category = optionalJsonString(json, "category"),
+        locationBuilding = requiredJsonString(json, "location_building"),
+        roomArea = requiredJsonString(json, "room_area"),
+        description = requiredJsonString(json, "description"),
+        priorityLevel = optionalJsonString(json, "priority_level"),
+        currentStatus = requiredJsonString(json, "current_status"),
+        scheduledAt = optionalJsonString(json, "scheduled_at"),
+        completionDate = optionalJsonString(json, "completion_date"),
     )
 }
 

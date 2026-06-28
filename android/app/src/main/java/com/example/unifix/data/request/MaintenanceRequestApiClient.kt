@@ -16,6 +16,9 @@ interface MaintenanceRequestApiClient {
     suspend fun assessRequest(token: String, requestId: Long, draft: GesuAssessmentDraft): Result<GesuQueueItem>
     suspend fun scheduleRequest(token: String, requestId: Long, draft: GesuScheduleDraft): Result<GesuQueueItem>
     suspend fun loadPersonnelTasks(token: String): Result<List<PersonnelTaskItem>>
+    suspend fun startPersonnelTask(token: String, requestId: Long, remarks: String): Result<PersonnelTaskItem>
+    suspend fun submitWorkUpdate(token: String, requestId: Long, draft: WorkUpdateDraft): Result<WorkUpdateDraft>
+    suspend fun completePersonnelTask(token: String, requestId: Long, remarks: String): Result<PersonnelTaskItem>
 }
 
 class HttpMaintenanceRequestApiClient(
@@ -135,6 +138,61 @@ class HttpMaintenanceRequestApiClient(
         }
     }
 
+    override suspend fun startPersonnelTask(token: String, requestId: Long, remarks: String): Result<PersonnelTaskItem> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val body = """{"remarks":"${remarks.escapeJson()}"}"""
+                val json = patchJson(
+                    url = "$baseUrl/personnel/tasks/$requestId/start",
+                    token = token,
+                    body = body,
+                    fallbackMessage = "Unable to start task.",
+                )
+
+                parsePersonnelTaskResponse(json).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun submitWorkUpdate(
+        token: String,
+        requestId: Long,
+        draft: WorkUpdateDraft,
+    ): Result<WorkUpdateDraft> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                postJson(
+                    url = "$baseUrl/personnel/tasks/$requestId/work-updates",
+                    token = token,
+                    body = draft.toJson(),
+                    fallbackMessage = "Unable to record work update.",
+                )
+
+                draft
+            }
+        }
+    }
+
+    override suspend fun completePersonnelTask(
+        token: String,
+        requestId: Long,
+        remarks: String,
+    ): Result<PersonnelTaskItem> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val body = """{"remarks":"${remarks.escapeJson()}"}"""
+                val json = patchJson(
+                    url = "$baseUrl/personnel/tasks/$requestId/complete",
+                    token = token,
+                    body = body,
+                    fallbackMessage = "Unable to complete task.",
+                )
+
+                parsePersonnelTaskResponse(json).getOrThrow()
+            }
+        }
+    }
+
     private fun getJson(url: String, token: String): String {
         val connection = openConnection(url, token).apply {
             requestMethod = "GET"
@@ -146,6 +204,20 @@ class HttpMaintenanceRequestApiClient(
     private fun patchJson(url: String, token: String, body: String, fallbackMessage: String): String {
         val connection = openConnection(url, token).apply {
             requestMethod = "PATCH"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+        }
+
+        OutputStreamWriter(connection.outputStream).use { writer ->
+            writer.write(body)
+        }
+
+        return readJson(connection, fallbackMessage)
+    }
+
+    private fun postJson(url: String, token: String, body: String, fallbackMessage: String): String {
+        val connection = openConnection(url, token).apply {
+            requestMethod = "POST"
             doOutput = true
             setRequestProperty("Content-Type", "application/json")
         }

@@ -1499,6 +1499,29 @@ Result:
 - Backend tests passed: 30 tests, 129 assertions.
 - Personnel start, work update, material recording, completion, and assignment protection are verified.
 
+#### Completed Task 14: Android Personnel Work Update Flow
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added Android work update models, validation, parser coverage, and JSON payload generation for action taken, remarks, materials, and completion state.
+- Added Android API client calls for starting assigned work, recording work updates, and completing assigned work.
+- Added selectable personnel task cards so personnel can review one assigned task at a time.
+- Added the personnel work panel for start remarks, action taken, work remarks, material entry, and completion remarks.
+- Kept the completion action disabled until action details are recorded in the current work session.
+- Matched the BPSU maintenance style reference with compact red section headers, white task surfaces, gray status bands, and restrained form controls.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build passed.
+- Manual personnel work completion flow remains pending on a physical device.
+
 ---
 
 ### Task 1: Create project structure
