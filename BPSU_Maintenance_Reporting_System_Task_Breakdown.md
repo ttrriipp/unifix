@@ -4,7 +4,7 @@
 **Updated:** June 28, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-17 completed and committed; post-MVP Android UX phase approved
+**Current status:** Tasks 1-23 completed; full physical-device QA pending
 
 ---
 
@@ -558,85 +558,89 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 20: Maintenance Coordinator Dedicated Screens
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `751a185`, `4e995c3`, `bf8e280`
 
 **Description:** Split the Maintenance Coordinator experience into dedicated screens for queue review, request detail, assessment, scheduling/assignment, and reports.
 
 **Acceptance criteria:**
-- [ ] Maintenance Coordinator can open a request queue screen and drill into request detail.
-- [ ] Receive, assessment, and scheduling actions happen on focused screens with clear primary actions.
-- [ ] Reports remain available from the Maintenance Coordinator home without crowding the queue workflow.
+- [x] Maintenance Coordinator can open a request queue screen and drill into request detail.
+- [x] Receive, assessment, and scheduling actions happen on focused screens with clear primary actions.
+- [x] Reports remain available from the Maintenance Coordinator home without crowding the queue workflow.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual Coordinator receive, assess, schedule, and report walkthrough on physical device.
 
 **Dependencies:** Task 18
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
 ## Task 21: Technician Dedicated Screens
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `751a185`, `8831f48`, `3329ab0`
 
 **Description:** Split the Technician experience into dedicated screens for assigned tasks, task detail, work update, materials used, and completion.
 
 **Acceptance criteria:**
-- [ ] Technician can view assigned tasks from a dedicated list screen.
-- [ ] Technician can open task detail before starting or updating work.
-- [ ] Work update, materials, and completion actions are presented as focused screens or steps.
+- [x] Technician can view assigned tasks from a dedicated list screen.
+- [x] Technician can open task detail before starting or updating work.
+- [x] Work update, materials, and completion actions are presented as focused screens or steps.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual Technician start, update, materials, and complete walkthrough on physical device.
 
 **Dependencies:** Task 18
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
 ## Task 22: Admin Report Experience
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `a6e1550`, `af6b46f`, `ce7aaf6`, `6288a5c`
 
 **Description:** Give Admin a dedicated report workflow with report home, filter controls, results list, and report detail view.
 
 **Acceptance criteria:**
-- [ ] Admin lands on an Admin home screen with reports as the primary workflow.
-- [ ] Report filters are easier to scan and apply than the current stacked form.
-- [ ] Admin can open report details without losing filter context.
+- [x] Admin lands on reports as the primary workflow screen.
+- [x] Report filters use selectable chips for status/priority and date pickers for dates.
+- [x] Admin can expand report details inline without losing filter context.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual Admin reports filter/results/detail walkthrough on physical device.
 
 **Dependencies:** Task 18
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
 ## Task 23: Post-MVP UX Polish and Manual QA
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `c812136`, `9396f59`, `ea1ff82`, plus UX polish commits
 
 **Description:** Polish empty states, loading states, error messages, spacing, and physical-device QA for the dedicated-screen Android UX.
 
 **Acceptance criteria:**
-- [ ] Empty states explain what the user can do next without exposing technical parser/API messages.
-- [ ] Loading and error states are consistent across Requester, Maintenance Coordinator, Technician, and Admin screens.
+- [x] Empty states explain what the user can do next without exposing technical parser/API messages.
+- [x] Loading and error states are consistent across Requester, Maintenance Coordinator, Technician, and Admin screens.
 - [ ] Full physical-device workflow passes across all roles.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual full workflow: Requester submit -> Coordinator assess/schedule -> Technician complete -> Requester confirm -> Admin/Coordinator reports.
 
 **Dependencies:** Tasks 19-22
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -691,14 +695,18 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 6: Post-MVP Android UX Navigation
 
-**Status:** Navigation foundation implemented through Task 18; role-specific dedicated screens pending
+**Status:** Completed through Task 23; physical-device full walkthrough pending
 
 - [x] Role labels use Requester, Maintenance Coordinator, Technician, and Admin across Android UI.
-- [x] Each role has a dedicated home screen.
-- [ ] Core workflows use dedicated screens instead of one long dashboard.
-- [x] Requester workflow uses dedicated screens for submission, request list, detail, and feedback.
-- [x] Android unit tests and debug build pass after Task 19.
-- [ ] Full physical-device role walkthrough passes after Task 23.
+- [x] Each role lands directly on their primary workflow screen (no intermediary Home).
+- [x] Core workflows use dedicated screens instead of one long dashboard.
+- [x] Requester workflow uses tabbed request list, FAB for new request, and drill-in detail/feedback screens.
+- [x] Coordinator workflow uses scrollable-tab queue, drill-in assessment, and date/time picker scheduling.
+- [x] Technician workflow uses accent-bar task cards, drill-in detail, and status-based work sections.
+- [x] Admin/Coordinator reports use collapsible chip-based filters, date pickers, and expandable result rows.
+- [x] All roles have a shared Account tab with profile info and sign-out with confirmation dialog.
+- [x] Android unit tests and debug build pass after all UX tasks.
+- [ ] Full physical-device role walkthrough passes.
 
 ---
 

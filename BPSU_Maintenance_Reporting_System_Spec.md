@@ -1110,43 +1110,38 @@ Verification:
 ### Phase 8: Post-MVP Android UX Navigation
 
 Build:
-- Dedicated role home screens
-- Dedicated workflow screens instead of one long role dashboard
-- Shared app header, app bar, and back navigation behavior
-- Role display labels:
-  - `pic` -> Requester
-  - `gesu` -> Maintenance Coordinator
-  - `personnel` -> Technician
-  - `admin` -> Admin
+- Dedicated role workflow screens as primary landing (no intermediary Home screens)
+- Bottom navigation: primary workflow tab + Account tab per role
+- Requester: FAB for new request, tabbed request list (Active/Completed/History), drill-in detail with feedback
+- Coordinator: scrollable-tab queue (All/Submitted/Received/Assessed/Scheduled), drill-in assessment + date/time picker scheduling
+- Technician: task list with priority accent bars, drill-in status-based work detail
+- Admin/Coordinator reports: collapsible chip-based filters (status/priority/date pickers), expandable result rows
+- Shared Account screen with profile info and sign-out confirmation dialog
+- Material 3 design system: status chips, priority badges, icons, proper TopAppBar
+- Light theme default
 
 Requester screens:
-- Home
-- New Request
-- My Requests
-- Request Detail
-- Feedback / Confirm Completion
+- Requests (tabbed: Active / Completed / History) + FAB
+- New Request (with required field indicators)
+- Request Detail (header + icon rows + feedback button)
+- Feedback (dedicated screen)
+- Account
 
 Maintenance Coordinator screens:
-- Home
-- Request Queue
-- Request Detail
-- Assessment
-- Schedule / Assign Technician
-- Reports
+- Request Queue (scrollable status tabs + accent-bar cards)
+- Request Detail / Assessment
+- Schedule & Assign (date picker + time picker + personnel chips)
+- Reports (collapsible chip filters + expandable rows)
+- Account
 
 Technician screens:
-- Home
-- Assigned Tasks
-- Task Detail
-- Work Update
-- Materials Used
-- Complete Task
+- Assigned Tasks (accent-bar cards with icons + formatted schedule)
+- Task Detail (status-based: Start Work / Record Update + Complete)
+- Account
 
 Admin screens:
-- Home
-- Reports
-- Report Filters
-- Report Detail
+- Reports (same as Coordinator reports)
+- Account
 
 Verification:
 - Existing request workflow remains functional end-to-end.
