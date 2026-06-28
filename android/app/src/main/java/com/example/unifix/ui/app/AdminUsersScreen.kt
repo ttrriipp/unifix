@@ -66,6 +66,7 @@ fun AdminUsersScreen(
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedRoleFilter by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(token) {
         if (token == null) return@LaunchedEffect
@@ -95,20 +96,34 @@ fun AdminUsersScreen(
         isLoading = false
     }
 
-    val filteredUsers = if (searchQuery.isBlank()) {
-        users
-    } else {
-        users.filter {
-            it.name.contains(searchQuery, ignoreCase = true) ||
-                it.username.contains(searchQuery, ignoreCase = true) ||
-                it.role.orEmpty().contains(searchQuery, ignoreCase = true)
-        }
+    val filteredUsers = users.filter { user ->
+        val matchesSearch = searchQuery.isBlank() ||
+            user.name.contains(searchQuery, ignoreCase = true) ||
+            user.username.contains(searchQuery, ignoreCase = true) ||
+            user.office.orEmpty().contains(searchQuery, ignoreCase = true)
+        val matchesRole = selectedRoleFilter.isBlank() || user.role == selectedRoleFilter
+        matchesSearch && matchesRole
     }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // Role filter chips
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val roles = listOf("" to "All", "admin" to "Admin", "gesu" to "Coordinator", "personnel" to "Technician", "pic" to "Requester")
+            roles.forEach { (value, label) ->
+                androidx.compose.material3.FilterChip(
+                    selected = selectedRoleFilter == value,
+                    onClick = { selectedRoleFilter = value },
+                    label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                )
+            }
+        }
+
         // Search
         OutlinedTextField(
             value = searchQuery,
