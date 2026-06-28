@@ -158,7 +158,6 @@ private fun LoginScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
             ) {
                 Spacer(Modifier.height(48.dp))
                 LoginHeader()
