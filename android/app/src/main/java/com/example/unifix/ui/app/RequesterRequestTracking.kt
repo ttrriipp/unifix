@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.LocationOn
@@ -162,6 +163,15 @@ internal fun RequestDetailPanel(
                     label = "Location",
                     value = "${request.locationBuilding} / ${request.roomArea}",
                 )
+
+                // Office/Department
+                if (!request.office.isNullOrBlank()) {
+                    DetailRow(
+                        icon = Icons.Outlined.Business,
+                        label = "Office / Department",
+                        value = request.office,
+                    )
+                }
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 

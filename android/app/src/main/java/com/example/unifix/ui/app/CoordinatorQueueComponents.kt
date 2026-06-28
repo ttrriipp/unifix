@@ -2,6 +2,7 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScrollableTabRow
@@ -29,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,14 +49,19 @@ internal fun CoordinatorQueueList(
     onSelect: (GesuQueueItem) -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedOffice by rememberSaveable { mutableStateOf("") }
     val tabs = listOf("All", "Submitted", "Received", "Assessed", "Scheduled")
     val statusFilters = listOf("", "submitted", "received", "assessed", "scheduled")
 
-    val filteredQueue = if (selectedTab == 0) {
-        queue
-    } else {
-        queue.filter { it.currentStatus == statusFilters[selectedTab] }
+    // Apply both status and office filters
+    val filteredQueue = queue.filter { item ->
+        val matchesStatus = selectedTab == 0 || item.currentStatus == statusFilters[selectedTab]
+        val matchesOffice = selectedOffice.isBlank() || item.office == selectedOffice
+        matchesStatus && matchesOffice
     }
+
+    // Get unique offices from the queue for the filter
+    val officeNames = queue.mapNotNull { it.office }.distinct().sorted()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Status tabs
@@ -84,6 +93,27 @@ internal fun CoordinatorQueueList(
                         )
                     },
                 )
+            }
+        }
+
+        // Office/Department filter
+        if (officeNames.size > 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = selectedOffice.isBlank(),
+                    onClick = { selectedOffice = "" },
+                    label = { Text("All Depts", style = MaterialTheme.typography.labelSmall) },
+                )
+                officeNames.forEach { office ->
+                    FilterChip(
+                        selected = selectedOffice == office,
+                        onClick = { selectedOffice = office },
+                        label = { Text(office.take(18), style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
             }
         }
 

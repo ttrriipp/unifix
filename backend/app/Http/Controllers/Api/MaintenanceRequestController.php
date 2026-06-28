@@ -19,6 +19,7 @@ class MaintenanceRequestController extends Controller
     public function index(Request $request)
     {
         $requests = MaintenanceRequest::query()
+            ->with(['office', 'category'])
             ->where('requested_by_user_id', $request->user()->id)
             ->orderByDesc('created_at')
             ->get();
@@ -110,6 +111,8 @@ class MaintenanceRequestController extends Controller
             'id' => $maintenanceRequest->id,
             'request_number' => $maintenanceRequest->request_number,
             'office_id' => $maintenanceRequest->office_id,
+            'office' => $maintenanceRequest->office?->name,
+            'category' => $maintenanceRequest->category?->name,
             'requested_by_user_id' => $maintenanceRequest->requested_by_user_id,
             'category_id' => $maintenanceRequest->category_id,
             'location_building' => $maintenanceRequest->location_building,
