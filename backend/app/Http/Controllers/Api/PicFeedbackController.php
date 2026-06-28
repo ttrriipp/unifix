@@ -6,11 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Feedback;
 use App\Models\MaintenanceRequest;
 use App\Models\RequestStatusLog;
+use App\Services\Sms\SmsNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PicFeedbackController extends Controller
 {
+    public function __construct(private readonly SmsNotificationService $smsNotifications)
+    {
+    }
+
     public function confirm(Request $request, MaintenanceRequest $maintenanceRequest)
     {
         $this->authorizeRequester($request, $maintenanceRequest);
@@ -108,6 +113,14 @@ class PicFeedbackController extends Controller
                 'remarks' => $remarks ?? $defaultRemarks,
                 'updated_by_user_id' => $request->user()->id,
             ]);
+
+            if ($newStatus === 'confirmed') {
+                $this->smsNotifications->notifyUsers(
+                    $maintenanceRequest->fresh(['category', 'assignedTo']),
+                    'request_confirmed',
+                    [$maintenanceRequest->assignedTo],
+                );
+            }
 
             return $feedback;
         });

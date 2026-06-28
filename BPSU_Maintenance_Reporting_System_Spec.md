@@ -1580,6 +1580,33 @@ Result:
 
 ---
 
+#### Completed Task 17: SMS Template and Failure Handling Pass
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added centralized SMS message templates for submitted, emergency, scheduled, in-progress, completed, and confirmed request events.
+- Added a provider-facing SMS gateway contract with a log-only default driver for the MVP.
+- Added an SMS notification service that records recipient number, message, event type, sending status, and timestamps through `sms_logs`.
+- Updated request submission, scheduling, personnel start/completion, and PIC confirmation workflows to create SMS logs for major events.
+- Added failure handling so a fake/provider sending failure records `failed` where possible without rolling back the request workflow.
+- Updated scheduling notifications to log both assigned personnel and PIC recipients.
+
+Implementation note:
+- No real SMS vendor is wired yet. The gateway boundary is isolated behind `App\Services\Sms\SmsGateway` so a production provider can replace the log-only driver later.
+
+Verification:
+```bash
+php artisan test --compact --filter=SmsNotificationTest
+php artisan test --compact
+```
+
+Result:
+- Focused SMS notification tests passed: 3 tests, 35 assertions.
+- Backend tests passed: 39 tests, 189 assertions.
+
+---
+
 ### Task 1: Create project structure
 
 Acceptance:

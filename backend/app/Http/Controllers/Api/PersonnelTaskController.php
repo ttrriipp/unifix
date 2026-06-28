@@ -7,11 +7,16 @@ use App\Models\MaintenanceRequest;
 use App\Models\MaterialUsed;
 use App\Models\RequestStatusLog;
 use App\Models\WorkUpdate;
+use App\Services\Sms\SmsNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class PersonnelTaskController extends Controller
 {
+    public function __construct(private readonly SmsNotificationService $smsNotifications)
+    {
+    }
+
     public function index(Request $request)
     {
         $tasks = MaintenanceRequest::query()
@@ -64,6 +69,12 @@ class PersonnelTaskController extends Controller
                 newStatus: 'in_progress',
                 remarks: $data['remarks'] ?? 'Work started.',
                 userId: $request->user()->id,
+            );
+
+            $this->smsNotifications->notifyUsers(
+                $maintenanceRequest->fresh(['category', 'requestedBy']),
+                'request_in_progress',
+                [$maintenanceRequest->requestedBy],
             );
         });
 
@@ -144,6 +155,12 @@ class PersonnelTaskController extends Controller
                 newStatus: 'completed',
                 remarks: $data['remarks'] ?? 'Work completed.',
                 userId: $request->user()->id,
+            );
+
+            $this->smsNotifications->notifyUsers(
+                $maintenanceRequest->fresh(['category', 'requestedBy']),
+                'request_completed',
+                [$maintenanceRequest->requestedBy],
             );
         });
 

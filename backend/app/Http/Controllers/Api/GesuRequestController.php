@@ -5,14 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MaintenanceRequest;
 use App\Models\RequestStatusLog;
-use App\Models\SmsLog;
 use App\Models\User;
+use App\Services\Sms\SmsNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class GesuRequestController extends Controller
 {
+    public function __construct(private readonly SmsNotificationService $smsNotifications)
+    {
+    }
+
     public function queue()
     {
         $requests = MaintenanceRequest::query()
@@ -151,13 +155,11 @@ class GesuRequestController extends Controller
                 userId: $request->user()->id,
             );
 
-            SmsLog::query()->create([
-                'request_id' => $maintenanceRequest->id,
-                'recipient_number' => $personnel->contact_number,
-                'message' => "Maintenance request {$maintenanceRequest->request_number} has been assigned to you.",
-                'event_type' => 'request_scheduled',
-                'sending_status' => 'pending',
-            ]);
+            $this->smsNotifications->notifyUsers(
+                $maintenanceRequest->fresh(['category', 'requestedBy', 'assignedTo']),
+                'request_scheduled',
+                [$personnel, $maintenanceRequest->requestedBy],
+            );
         });
 
         return response()->json([

@@ -117,7 +117,14 @@ test('gesu can schedule assessed requests and assign active personnel', function
         'request_id' => $requestId,
         'recipient_number' => '09172223333',
         'event_type' => 'request_scheduled',
-        'sending_status' => 'pending',
+        'sending_status' => 'logged',
+    ]);
+
+    $this->assertDatabaseHas('sms_logs', [
+        'request_id' => $requestId,
+        'recipient_number' => $pic->contact_number,
+        'event_type' => 'request_scheduled',
+        'sending_status' => 'logged',
     ]);
 });
 

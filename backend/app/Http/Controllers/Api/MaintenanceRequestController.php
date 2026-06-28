@@ -5,14 +5,17 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\MaintenanceRequest;
 use App\Models\RequestStatusLog;
-use App\Models\SmsLog;
-use App\Models\User;
+use App\Services\Sms\SmsNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class MaintenanceRequestController extends Controller
 {
+    public function __construct(private readonly SmsNotificationService $smsNotifications)
+    {
+    }
+
     public function index(Request $request)
     {
         $requests = MaintenanceRequest::query()
@@ -65,7 +68,11 @@ class MaintenanceRequestController extends Controller
                 'updated_by_user_id' => $user->id,
             ]);
 
-            $this->logSubmittedSms($maintenanceRequest);
+            $this->smsNotifications->notifyRole($maintenanceRequest, 'request_submitted', 'gesu');
+
+            if ($maintenanceRequest->urgency_level === 'emergency') {
+                $this->smsNotifications->notifyRole($maintenanceRequest, 'request_emergency', 'gesu');
+            }
 
             return $maintenanceRequest;
         });
@@ -83,25 +90,6 @@ class MaintenanceRequestController extends Controller
             ->count() + 1;
 
         return sprintf('MR-%s-%04d', $year, $sequence);
-    }
-
-    private function logSubmittedSms(MaintenanceRequest $maintenanceRequest): void
-    {
-        User::query()
-            ->whereHas('role', fn ($query) => $query->where('name', 'gesu'))
-            ->where('status', 'active')
-            ->whereNotNull('contact_number')
-            ->orderBy('id')
-            ->get()
-            ->each(function (User $gesuUser) use ($maintenanceRequest): void {
-                SmsLog::query()->create([
-                    'request_id' => $maintenanceRequest->id,
-                    'recipient_number' => $gesuUser->contact_number,
-                    'message' => "BPSU Maintenance: Request {$maintenanceRequest->request_number} was submitted. Category ID: {$maintenanceRequest->category_id}.",
-                    'event_type' => 'request_submitted',
-                    'sending_status' => 'logged',
-                ]);
-            });
     }
 
     /**

@@ -114,7 +114,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 1: Backend API/Auth Foundation
 
-**Status:** Completed  
+**Status:** Completed
 **Commit:** `787cdfa`
 
 **Description:** Establish the Laravel API foundation, install Sanctum, register API routing, publish token storage, and prove bearer-token access works.
@@ -479,22 +479,23 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 17: SMS Template and Failure Handling Pass
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** Pending implementation commit
 
 **Description:** Centralize SMS message templates and ensure all MVP notification events create durable logs without blocking request processing.
 
 **Acceptance criteria:**
-- [ ] SMS templates exist for submitted, emergency, scheduled, in-progress, completed, and confirmed events.
-- [ ] SMS logs include recipient, message, event type, sending status, and timestamp.
-- [ ] Failed SMS sending or fake-driver failure does not roll back request workflow changes.
-- [ ] Provider-specific gateway integration remains isolated for future replacement.
+- [x] SMS templates exist for submitted, emergency, scheduled, in-progress, completed, and confirmed events.
+- [x] SMS logs include recipient, message, event type, sending status, and timestamp.
+- [x] Failed SMS sending or fake-driver failure does not roll back request workflow changes.
+- [x] Provider-specific gateway integration remains isolated for future replacement.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=SmsNotificationTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=SmsNotificationTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Tasks 7, 11, 13, and 15  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -540,12 +541,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 5: MVP Completion
 
-**Status:** Feedback and report UI implemented through Task 16; SMS log slice pending
+**Status:** SMS log slice implemented through Task 17; manual end-to-end MVP walkthrough pending
 
 - [x] PIC can confirm or reopen completed requests through the backend API and Android UI.
 - [x] Reports can be filtered by MVP criteria through the backend API and Android UI.
-- [ ] SMS logs are created for major events.
-- [x] Backend and Android verification commands pass for Task 16.
+- [x] SMS logs are created for major events.
+- [x] Backend verification commands pass for Task 17.
 
 ---
 
