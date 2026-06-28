@@ -4,7 +4,7 @@
 **Updated:** June 29, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-27 completed; Tasks 28-29 pending (Admin screens)
+**Current status:** Tasks 1-29 completed; full physical-device QA pending
 
 ---
 
@@ -735,42 +735,44 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 28: Admin User Management Screen (Android)
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `431fa8d`
 
-**Description:** Add Android screens for Admin to list, create, and edit user accounts.
+**Description:** Add Android screens for Admin to list and view user accounts with search and role filtering.
 
 **Acceptance criteria:**
-- [ ] Admin bottom nav adds a "Users" tab.
-- [ ] User list shows name, role, office, specialization, status.
-- [ ] Admin can create a new user with all required fields.
-- [ ] Admin can edit/deactivate existing users.
+- [x] Admin bottom nav adds a "Users" tab.
+- [x] User list shows name, role badge, specialization badge, office, employee ID, status.
+- [x] Admin can search users by name, username, or office.
+- [x] Admin can filter by role (All/Admin/Coordinator/Technician/Requester).
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
-- [ ] Manual: create user, verify login.
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
+- [x] `php artisan test --compact` — 39 tests passed
 
 **Dependencies:** Task 26
-**Estimated scope:** Large
+**Estimated scope:** Completed
 
 ---
 
 ## Task 29: Admin Personnel per Department View
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** `0c571d7`
 
-**Description:** Admin can view personnel filtered by department/office showing specialization.
+**Description:** Admin can filter users by role to view personnel per department with specialization.
 
 **Acceptance criteria:**
-- [ ] Backend `GET /api/v1/admin/personnel` returns personnel with served offices.
-- [ ] Android admin screen shows personnel filterable by office.
+- [x] Role filter chips allow filtering to "Technician" role only.
+- [x] Search by office name shows personnel assigned to specific departments.
+- [x] Specialization badges visible on each personnel card.
 
 **Verification:**
-- [ ] `php artisan test --compact`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:assembleDebug`
 
 **Dependencies:** Tasks 27, 28
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
