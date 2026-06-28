@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\GesuRequestController;
 use App\Http\Controllers\Api\MaintenanceRequestController;
 use App\Http\Controllers\Api\MasterDataController;
 use App\Http\Controllers\Api\PersonnelTaskController;
+use App\Http\Controllers\Api\PicFeedbackController;
+use App\Http\Controllers\Api\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -42,6 +44,11 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('/categories/{category}', [AdminMasterDataController::class, 'updateCategory']);
     });
 
+    Route::middleware(['auth:sanctum', 'role:pic'])->prefix('pic')->group(function (): void {
+        Route::post('/requests/{maintenanceRequest}/confirm', [PicFeedbackController::class, 'confirm']);
+        Route::post('/requests/{maintenanceRequest}/reopen', [PicFeedbackController::class, 'reopen']);
+    });
+
     Route::middleware(['auth:sanctum', 'role:pic'])->group(function (): void {
         Route::post('/requests', [MaintenanceRequestController::class, 'store']);
     });
@@ -59,5 +66,9 @@ Route::prefix('v1')->group(function (): void {
         Route::patch('/tasks/{maintenanceRequest}/start', [PersonnelTaskController::class, 'start']);
         Route::post('/tasks/{maintenanceRequest}/work-updates', [PersonnelTaskController::class, 'storeWorkUpdate']);
         Route::patch('/tasks/{maintenanceRequest}/complete', [PersonnelTaskController::class, 'complete']);
+    });
+
+    Route::middleware(['auth:sanctum', 'role:gesu,admin'])->prefix('reports')->group(function (): void {
+        Route::get('/requests', [ReportController::class, 'requests']);
     });
 });

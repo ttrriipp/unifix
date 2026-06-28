@@ -73,4 +73,9 @@ class MaintenanceRequest extends Model
     {
         return $this->hasMany(MaterialUsed::class, 'request_id');
     }
+
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(Feedback::class, 'request_id');
+    }
 }

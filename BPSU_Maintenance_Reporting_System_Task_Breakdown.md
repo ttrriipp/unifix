@@ -1,10 +1,10 @@
 # Implementation Task Breakdown: BPSU Maintenance Reporting System
 
 **Source spec:** `BPSU_Maintenance_Reporting_System_Spec.md`  
-**Updated:** June 27, 2026  
+**Updated:** June 28, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-14 completed and committed
+**Current status:** Tasks 1-15 completed and committed
 
 ---
 
@@ -81,12 +81,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `0763aec` - `Add Android personnel work updates`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
+- [x] Task 15: Backend Feedback and Reports
+  Commit: Pending current Task 15 implementation commit
+  Verification: `php artisan test --compact --filter=FeedbackReportsApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 30 tests passed, 129 assertions
+- Latest backend verified result: 35 tests passed, 148 assertions
 
 ---
 
@@ -427,22 +431,23 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 15: Backend Feedback and Reports
 
-**Status:** Pending
+**Status:** Completed  
+**Commit:** Pending current Task 15 implementation commit
 
 **Description:** Add PIC completion confirmation/reopen endpoints and filtered report endpoints for GESU/Admin.
 
 **Acceptance criteria:**
-- [ ] PIC can confirm completed requests.
-- [ ] PIC can reopen unsatisfactory completed requests.
-- [ ] Feedback rating and remarks are saved.
-- [ ] GESU/Admin reports filter by date, office, category, status, priority, and personnel.
+- [x] PIC can confirm completed requests.
+- [x] PIC can reopen unsatisfactory completed requests.
+- [x] Feedback rating and remarks are saved.
+- [x] GESU/Admin reports filter by date, office, category, status, priority, and personnel.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=FeedbackReportsApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=FeedbackReportsApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Task 13  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -530,10 +535,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 5: MVP Completion
 
-**Status:** Pending after Tasks 15-17
+**Status:** Backend feedback and reports implemented through Task 15; Android UI and SMS log slice pending
 
-- [ ] PIC can confirm or reopen completed requests.
-- [ ] Reports can be filtered by MVP criteria.
+- [x] PIC can confirm or reopen completed requests through the backend API.
+- [x] Reports can be filtered by MVP criteria through the backend API.
 - [ ] SMS logs are created for major events.
 - [ ] Backend and Android verification commands pass.
 

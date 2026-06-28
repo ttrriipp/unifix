@@ -1522,6 +1522,33 @@ Result:
 - Android debug build passed.
 - Manual personnel work completion flow remains pending on a physical device.
 
+#### Completed Task 15: Backend Feedback and Reports
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added PIC feedback endpoints:
+  - `POST /api/v1/pic/requests/{maintenanceRequest}/confirm`
+  - `POST /api/v1/pic/requests/{maintenanceRequest}/reopen`
+- Added backend feedback persistence for satisfactory confirmation, unsatisfactory reopen, rating, remarks, and confirming PIC.
+- Completion confirmation moves completed requests to `confirmed` and creates a status log.
+- Unsatisfactory feedback moves completed requests to `reopened` and creates a status log.
+- Added the GESU/Admin request report endpoint:
+  - `GET /api/v1/reports/requests`
+- Reports support MVP filters for date range, office, category, status, priority, and assigned personnel.
+- Report rows include request number, office, category, status, priority, dates, assigned personnel, action taken, materials used, and feedback when available.
+- Report access is restricted to GESU and Admin accounts.
+
+Verification:
+```bash
+php artisan test --compact --filter=FeedbackReportsApiTest
+php artisan test --compact
+```
+
+Result:
+- Backend tests passed: 35 tests, 148 assertions.
+- PIC confirmation, reopening, feedback persistence, report filtering, and report role protection are verified.
+
 ---
 
 ### Task 1: Create project structure
