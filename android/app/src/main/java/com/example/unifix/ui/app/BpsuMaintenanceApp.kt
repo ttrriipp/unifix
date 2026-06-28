@@ -24,23 +24,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Assignment
-import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.outlined.Assignment
-import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.RateReview
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
@@ -429,6 +425,17 @@ private fun DashboardScreen(
                 }
             }
         },
+        floatingActionButton = {
+            if (role == UserRole.PIC && currentScreen == AppScreen.RequesterHome) {
+                androidx.compose.material3.FloatingActionButton(
+                    onClick = { currentScreen = AppScreen.RequesterNewRequest },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "New Request")
+                }
+            }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -453,6 +460,7 @@ private fun DashboardScreen(
                 session = session,
                 maintenanceRequestApiClient = maintenanceRequestApiClient,
                 onNavigate = { currentScreen = it },
+                onSignOutClick = { showSignOutDialog = true },
             )
         }
     }
@@ -519,17 +527,20 @@ private fun RoleScreenContent(
     session: AuthSession?,
     maintenanceRequestApiClient: MaintenanceRequestApiClient,
     onNavigate: (AppScreen) -> Unit,
+    onSignOutClick: () -> Unit = {},
 ) {
     when (screen) {
-        AppScreen.RequesterHome -> RequesterHomeContent(onNavigate = onNavigate)
+        AppScreen.RequesterHome,
         AppScreen.RequesterNewRequest,
-        AppScreen.RequesterRequests,
-        AppScreen.RequesterRequestDetail,
-        AppScreen.RequesterFeedback -> RequesterRequestPanel(
+        AppScreen.RequesterRequestDetail -> RequesterRequestPanel(
             screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
-            onNavigate = onNavigate,
+            onNavigate = { currentScreen -> onNavigate(currentScreen) },
+        )
+        AppScreen.RequesterAccount -> RequesterAccountScreen(
+            session = session,
+            onSignOutClick = onSignOutClick,
         )
         AppScreen.CoordinatorHome -> CoordinatorHomeContent(onNavigate = onNavigate)
         AppScreen.CoordinatorQueue,
@@ -558,30 +569,6 @@ private fun RoleScreenContent(
 }
 
 // ─── Role Home Content ───────────────────────────────────────────────────────
-
-@Composable
-private fun RequesterHomeContent(onNavigate: (AppScreen) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HomeActionCard(
-            icon = Icons.Filled.Add,
-            title = "New Request",
-            subtitle = "Submit a new maintenance request for your office",
-            onClick = { onNavigate(AppScreen.RequesterNewRequest) },
-        )
-        HomeActionCard(
-            icon = Icons.AutoMirrored.Filled.ListAlt,
-            title = "My Requests",
-            subtitle = "View and track your submitted requests",
-            onClick = { onNavigate(AppScreen.RequesterRequests) },
-        )
-        HomeActionCard(
-            icon = Icons.Filled.RateReview,
-            title = "Feedback",
-            subtitle = "Confirm completed work or reopen requests",
-            onClick = { onNavigate(AppScreen.RequesterFeedback) },
-        )
-    }
-}
 
 @Composable
 private fun CoordinatorHomeContent(onNavigate: (AppScreen) -> Unit) {
@@ -690,10 +677,8 @@ private data class BottomNavItem(
 private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
     return when (role) {
         UserRole.PIC -> listOf(
-            BottomNavItem(AppScreen.RequesterHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
-            BottomNavItem(AppScreen.RequesterNewRequest, "New", Icons.Outlined.Add, Icons.Filled.Add),
-            BottomNavItem(AppScreen.RequesterRequests, "Requests", Icons.AutoMirrored.Outlined.ListAlt, Icons.AutoMirrored.Filled.ListAlt),
-            BottomNavItem(AppScreen.RequesterFeedback, "Feedback", Icons.Outlined.RateReview, Icons.Filled.RateReview),
+            BottomNavItem(AppScreen.RequesterHome, "Requests", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
+            BottomNavItem(AppScreen.RequesterAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
         UserRole.GESU -> listOf(
             BottomNavItem(AppScreen.CoordinatorHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
@@ -722,11 +707,10 @@ private fun isHomeScreen(screen: AppScreen): Boolean {
 
 private fun screenTitle(screen: AppScreen): String {
     return when (screen) {
-        AppScreen.RequesterHome -> "Home"
+        AppScreen.RequesterHome -> "My Requests"
         AppScreen.RequesterNewRequest -> "New Request"
-        AppScreen.RequesterRequests -> "My Requests"
         AppScreen.RequesterRequestDetail -> "Request Detail"
-        AppScreen.RequesterFeedback -> "Feedback"
+        AppScreen.RequesterAccount -> "Account"
         AppScreen.CoordinatorHome -> "Home"
         AppScreen.CoordinatorQueue -> "Request Queue"
         AppScreen.CoordinatorRequestDetail -> "Request Detail"
@@ -737,6 +721,88 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.TechnicianTaskDetail -> "Task Detail"
         AppScreen.AdminHome -> "Home"
         AppScreen.AdminReports -> "Reports"
+    }
+}
+
+@Composable
+private fun RequesterAccountScreen(
+    session: AuthSession?,
+    onSignOutClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Profile card
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                Icons.Filled.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = session?.user?.name ?: "Preview User",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = "Requester",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (session?.user != null) {
+                    DetailField(label = "Employee ID", value = session.user.employeeId.orEmpty())
+                    DetailField(label = "Email", value = session.user.email)
+                    DetailField(label = "Office", value = session.user.office.orEmpty())
+                }
+            }
+        }
+
+        // Sign out button
+        Button(
+            onClick = onSignOutClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = MaterialTheme.shapes.medium,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.Logout,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text("Sign out", style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 
