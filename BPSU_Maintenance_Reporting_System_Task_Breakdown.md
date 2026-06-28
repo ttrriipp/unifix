@@ -514,7 +514,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 ## Task 18: Android Navigation Foundation and Role Labels
 
 **Status:** Completed
-**Commit:** Pending implementation commit
+**Commit:** `9dadc00`
 
 **Description:** Replace the one-page dashboard shell with a small in-app navigation model, shared app bar/header, role home entry points, and approved display labels while keeping backend role codes unchanged.
 
