@@ -6,21 +6,28 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,6 +39,158 @@ internal fun AssessmentPanel(
     item: GesuQueueItem,
     isSaving: Boolean,
     onReceive: () -> Unit,
+    onAssess: (GesuAssessmentDraft) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Request info header
+        RequestInfoHeader(item)
+
+        // Status-based action section
+        when (item.currentStatus) {
+            "submitted" -> ReceiveSection(isSaving = isSaving, onReceive = onReceive)
+            "received" -> AssessSection(item = item, isSaving = isSaving, onAssess = onAssess)
+            "assessed" -> {
+                InfoBanner("Request has been assessed. Ready to schedule.", type = BannerType.Success)
+            }
+            "scheduled" -> {
+                InfoBanner("Request is scheduled and assigned.", type = BannerType.Success)
+            }
+            else -> {
+                InfoBanner("Status: ${item.currentStatus.replaceFirstChar { it.titlecase() }}", type = BannerType.Info)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RequestInfoHeader(item: GesuQueueItem) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            // Request number + status
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = item.requestNumber,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                StatusChip(status = item.currentStatus)
+            }
+
+            // Description
+            Text(
+                text = item.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+            // Location
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    Icons.Outlined.LocationOn,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "${item.locationBuilding} • ${item.roomArea}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            // Office + Requester
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    Icons.Outlined.Person,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "${item.office.orEmpty()} • ${item.requestedBy.orEmpty()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            // Priority + category
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PriorityBadge(priority = item.effectivePriority())
+                if (!item.category.isNullOrBlank()) {
+                    Text(
+                        text = item.category,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReceiveSection(isSaving: Boolean, onReceive: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = "Receive Request",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = "Acknowledge this request to begin assessment.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = onReceive,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                enabled = !isSaving,
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text("Mark as Received", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssessSection(
+    item: GesuQueueItem,
+    isSaving: Boolean,
     onAssess: (GesuAssessmentDraft) -> Unit,
 ) {
     var priority by rememberSaveable(item.id) { mutableStateOf(item.effectivePriority()) }
@@ -48,22 +207,15 @@ internal fun AssessmentPanel(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "Assessment",
+                text = "Assess Request",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = item.requestNumber,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
-                )
-                StatusChip(status = item.currentStatus)
-            }
+            Text(
+                text = "Set the priority level and add assessment remarks.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             PrioritySelector(selected = priority, onSelected = { priority = it })
             OutlinedTextField(
                 value = remarks,
@@ -73,30 +225,15 @@ internal fun AssessmentPanel(
                 minLines = 3,
                 shape = MaterialTheme.shapes.medium,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            Button(
+                onClick = { onAssess(GesuAssessmentDraft(priority, remarks)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                enabled = !isSaving,
+                shape = MaterialTheme.shapes.medium,
             ) {
-                OutlinedButton(
-                    onClick = onReceive,
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp),
-                    enabled = !isSaving && item.currentStatus == "submitted",
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text("Receive")
-                }
-                Button(
-                    onClick = { onAssess(GesuAssessmentDraft(priority, remarks)) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(44.dp),
-                    enabled = !isSaving && item.currentStatus == "received",
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text("Assess")
-                }
+                Text("Submit Assessment", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
