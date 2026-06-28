@@ -91,6 +91,7 @@ fun ReportsPanel(
             LoadingContent("Loading reports…")
         } else if (hasLoaded) {
             // Results summary + export
+            val context = androidx.compose.ui.platform.LocalContext.current
             ResultsSummary(
                 count = reports.size,
                 filters = filters,
@@ -112,9 +113,20 @@ fun ReportsPanel(
                                 val csvContent = conn.inputStream.bufferedReader().readText()
                                 conn.disconnect()
 
-                                // Save to Downloads and share
+                                // Save to Downloads
+                                val fileName = "maintenance_report_${java.text.SimpleDateFormat("yyyy-MM-dd_HHmm", java.util.Locale.US).format(java.util.Date())}.csv"
+                                val resolver = context.contentResolver
+                                val contentValues = android.content.ContentValues().apply {
+                                    put(android.provider.MediaStore.Downloads.DISPLAY_NAME, fileName)
+                                    put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/csv")
+                                }
+                                val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)
+                                if (uri != null) {
+                                    resolver.openOutputStream(uri)?.use { it.write(csvContent.toByteArray()) }
+                                }
+
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-                                    exportMessage = "Report exported (${csvContent.lines().size - 1} rows). Check Downloads or share."
+                                    exportMessage = "Saved to Downloads: $fileName"
                                 }
                             } catch (e: Exception) {
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
