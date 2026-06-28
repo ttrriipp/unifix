@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
-import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,13 +66,6 @@ fun CoordinatorQueueFlow(
     ) {
         when (screen) {
             AppScreen.CoordinatorQueue -> {
-                // Queue list screen
-                SectionHeader(
-                    title = "Request Queue",
-                    subtitle = "Review submitted requests and drill into details.",
-                    icon = Icons.AutoMirrored.Outlined.Assignment,
-                )
-
                 if (isLoading) {
                     LoadingContent("Loading request queue…")
                 }
@@ -85,13 +77,7 @@ fun CoordinatorQueueFlow(
                     )
                 }
 
-                if (queue.isEmpty() && !isLoading) {
-                    EmptyState(
-                        icon = Icons.Outlined.Inbox,
-                        title = "Queue is empty",
-                        subtitle = "No submitted or active requests are waiting.",
-                    )
-                } else {
+                if (!isLoading) {
                     CoordinatorQueueList(
                         queue = queue,
                         onSelect = { item ->
