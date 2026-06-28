@@ -1,18 +1,30 @@
 package com.example.unifix.ui.app
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,8 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.unifix.data.request.MaintenanceRequestDraft
 import com.example.unifix.data.request.RequestMasterData
 
@@ -47,8 +65,14 @@ internal fun RequestForm(
     var preferredSchedule by rememberSaveable { mutableStateOf("") }
     var contactPerson by rememberSaveable { mutableStateOf(initialContactPerson) }
     var contactNumber by rememberSaveable { mutableStateOf("") }
-    var photoPath by rememberSaveable { mutableStateOf("") }
+    var selectedPhotoUri by remember { mutableStateOf<Uri?>(null) }
     var additionalRemarks by rememberSaveable { mutableStateOf("") }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri: Uri? ->
+        selectedPhotoUri = uri
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -139,10 +163,17 @@ internal fun RequestForm(
             FormTextField("Location / Building", locationBuilding, { locationBuilding = it }, required = true)
             FormTextField("Room / Area", roomArea, { roomArea = it }, required = true)
             FormTextField("Problem Description", description, { description = it }, singleLine = false, required = true)
+
+            // Photo attachment section
+            PhotoAttachmentSection(
+                selectedUri = selectedPhotoUri,
+                onPickPhoto = { photoPickerLauncher.launch("image/*") },
+                onRemovePhoto = { selectedPhotoUri = null },
+            )
+
             FormTextField("Preferred Schedule (optional)", preferredSchedule, { preferredSchedule = it })
             FormTextField("Contact Person", contactPerson, { contactPerson = it }, required = true)
             FormTextField("Contact Number", contactNumber, { contactNumber = it }, required = true)
-            FormTextField("Photo Path (optional)", photoPath, { photoPath = it })
             FormTextField("Additional Remarks (optional)", additionalRemarks, { additionalRemarks = it }, singleLine = false)
 
             if (formMessage != null) {
@@ -171,7 +202,7 @@ internal fun RequestForm(
                             preferredSchedule = preferredSchedule,
                             contactPerson = contactPerson,
                             contactNumber = contactNumber,
-                            photoPath = photoPath,
+                            photoPath = selectedPhotoUri?.toString().orEmpty(),
                             additionalRemarks = additionalRemarks,
                         ),
                     )
@@ -186,6 +217,67 @@ internal fun RequestForm(
                     text = if (isSubmitting) "Submitting…" else "Submit Request",
                     style = MaterialTheme.typography.labelLarge,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoAttachmentSection(
+    selectedUri: Uri?,
+    onPickPhoto: () -> Unit,
+    onRemovePhoto: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Photo (optional)",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+        )
+
+        if (selectedUri != null) {
+            // Show preview
+            Box(modifier = Modifier.fillMaxWidth()) {
+                AsyncImage(
+                    model = selectedUri,
+                    contentDescription = "Attached photo",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = MaterialTheme.shapes.medium,
+                        ),
+                    contentScale = ContentScale.Crop,
+                )
+                IconButton(
+                    onClick = onRemovePhoto,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                ) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = "Remove photo",
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        } else {
+            OutlinedButton(
+                onClick = onPickPhoto,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Icon(
+                    Icons.Outlined.AddAPhoto,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text("  Add Photo", style = MaterialTheme.typography.labelLarge)
             }
         }
     }

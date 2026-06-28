@@ -73,7 +73,6 @@ test('pic users can submit maintenance requests with status log and sms log', fu
             'preferred_schedule' => '2026-07-01 09:00:00',
             'contact_person' => 'Office PIC',
             'contact_number' => '09170000001',
-            'photo_path' => 'requests/flickering-light.jpg',
             'additional_remarks' => 'Please inspect before afternoon classes.',
         ])
         ->assertCreated()
