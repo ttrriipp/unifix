@@ -127,6 +127,7 @@ fun ReportsPanel(
 
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                     exportMessage = "Saved to Downloads: $fileName"
+                                    android.widget.Toast.makeText(context, "Report saved to Downloads ✓", android.widget.Toast.LENGTH_LONG).show()
                                 }
                             } catch (e: Exception) {
                                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
