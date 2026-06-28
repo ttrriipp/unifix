@@ -1,10 +1,10 @@
 # Implementation Task Breakdown: BPSU Maintenance Reporting System
 
 **Source spec:** `BPSU_Maintenance_Reporting_System_Spec.md`  
-**Updated:** June 28, 2026  
+**Updated:** June 29, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-23 completed; full physical-device QA pending
+**Current status:** Tasks 1-27 completed; Tasks 28-29 pending (Admin screens)
 
 ---
 
@@ -641,6 +641,136 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Dependencies:** Tasks 19-22
 **Estimated scope:** Completed
+
+---
+
+## Task 24: Photo Attachment in Request Submission
+
+**Status:** Completed
+**Commit:** `c0a9420`
+
+**Description:** Allow Requester to attach a photo from camera/gallery when submitting a maintenance request.
+
+**Acceptance criteria:**
+- [x] Android request form has an "Add Photo" button with image picker.
+- [x] Selected photo shows as a thumbnail preview.
+- [x] Backend accepts file upload and stores to `storage/app/public/requests/`.
+- [x] Backend validates image type and max 2MB size.
+
+**Verification:**
+- [x] `php artisan test --compact` — 39 tests passed
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
+
+**Dependencies:** None
+**Estimated scope:** Completed
+
+---
+
+## Task 25: Date Validation — No Past Dates
+
+**Status:** Completed
+**Commit:** `ea8986e`
+
+**Description:** Prevent past dates from being selected or submitted in scheduling and preferred schedule fields.
+
+**Acceptance criteria:**
+- [x] Coordinator schedule date picker disallows dates before today.
+- [x] Backend rejects `scheduled_at` in the past with 422.
+- [x] Backend rejects `preferred_schedule` in the past with 422.
+
+**Verification:**
+- [x] `php artisan test --compact` — 39 tests passed
+- [x] `.\gradlew.bat :app:assembleDebug`
+
+**Dependencies:** None
+**Estimated scope:** Completed
+
+---
+
+## Task 26: Personnel Specialization
+
+**Status:** Completed
+**Commit:** `c446e99`
+
+**Description:** Add a specialization field to maintenance personnel (Electrician, Plumber, Carpenter) visible in scheduling and API responses.
+
+**Acceptance criteria:**
+- [x] Migration adds nullable `specialization` to `users`.
+- [x] Seeder populates specialization for personnel accounts.
+- [x] Personnel API response includes specialization.
+- [x] Login/auth response includes specialization.
+- [x] Schedule screen shows specialization on personnel chips.
+
+**Verification:**
+- [x] `php artisan test --compact` — 39 tests passed
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+
+**Dependencies:** None
+**Estimated scope:** Completed
+
+---
+
+## Task 27: Department-Based Personnel Filtering
+
+**Status:** Completed
+**Commit:** `269fbe4`
+
+**Description:** Filter scheduling personnel list by the request's office so only relevant technicians appear.
+
+**Acceptance criteria:**
+- [x] `personnel_offices` pivot table links personnel to offices they serve.
+- [x] Seeder assigns personnel to specific offices.
+- [x] `GET /api/v1/gesu/personnel?office_id=X` filters by office.
+- [x] Android auto-passes the request's office_id when loading personnel for scheduling.
+
+**Verification:**
+- [x] `php artisan test --compact` — 39 tests passed
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+
+**Dependencies:** Task 26
+**Estimated scope:** Completed
+
+---
+
+## Task 28: Admin User Management Screen (Android)
+
+**Status:** Pending
+
+**Description:** Add Android screens for Admin to list, create, and edit user accounts.
+
+**Acceptance criteria:**
+- [ ] Admin bottom nav adds a "Users" tab.
+- [ ] User list shows name, role, office, specialization, status.
+- [ ] Admin can create a new user with all required fields.
+- [ ] Admin can edit/deactivate existing users.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual: create user, verify login.
+
+**Dependencies:** Task 26
+**Estimated scope:** Large
+
+---
+
+## Task 29: Admin Personnel per Department View
+
+**Status:** Pending
+
+**Description:** Admin can view personnel filtered by department/office showing specialization.
+
+**Acceptance criteria:**
+- [ ] Backend `GET /api/v1/admin/personnel` returns personnel with served offices.
+- [ ] Android admin screen shows personnel filterable by office.
+
+**Verification:**
+- [ ] `php artisan test --compact`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+
+**Dependencies:** Tasks 27, 28
+**Estimated scope:** Medium
 
 ---
 
