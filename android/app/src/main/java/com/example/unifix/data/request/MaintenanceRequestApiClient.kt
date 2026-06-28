@@ -27,6 +27,7 @@ interface MaintenanceRequestApiClient {
 
 class HttpMaintenanceRequestApiClient(
     private val baseUrl: String = DefaultApiBaseUrl,
+    private val appContext: android.content.Context? = null,
 ) : MaintenanceRequestApiClient {
     override suspend fun loadMasterData(token: String): Result<RequestMasterData> {
         return withContext(Dispatchers.IO) {
@@ -45,19 +46,81 @@ class HttpMaintenanceRequestApiClient(
     ): Result<MaintenanceRequestSummary> {
         return withContext(Dispatchers.IO) {
             runCatching {
-                val connection = openConnection("$baseUrl/requests", token).apply {
-                    requestMethod = "POST"
-                    doOutput = true
-                    setRequestProperty("Content-Type", "application/json")
+                if (draft.photoPath.isNotBlank() && draft.photoPath.startsWith("content://")) {
+                    // Multipart upload with photo
+                    submitRequestMultipart(token, draft)
+                } else {
+                    // JSON submission without photo
+                    submitRequestJson(token, draft)
                 }
-
-                OutputStreamWriter(connection.outputStream).use { writer ->
-                    writer.write(draft.toJson())
-                }
-
-                parseSubmittedRequestResponse(readJson(connection, "Unable to submit request.")).getOrThrow()
             }
         }
+    }
+
+    private fun submitRequestJson(token: String, draft: MaintenanceRequestDraft): MaintenanceRequestSummary {
+        val connection = openConnection("$baseUrl/requests", token).apply {
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+        }
+
+        OutputStreamWriter(connection.outputStream).use { writer ->
+            writer.write(draft.toJsonWithoutPhoto())
+        }
+
+        return parseSubmittedRequestResponse(readJson(connection, "Unable to submit request.")).getOrThrow()
+    }
+
+    private fun submitRequestMultipart(token: String, draft: MaintenanceRequestDraft): MaintenanceRequestSummary {
+        val boundary = "----BpsuBoundary${System.currentTimeMillis()}"
+        val connection = openConnection("$baseUrl/requests", token).apply {
+            requestMethod = "POST"
+            doOutput = true
+            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+        }
+
+        connection.outputStream.bufferedWriter().use { writer ->
+            // Text fields
+            val fields = mapOf(
+                "office_id" to draft.officeId?.toString().orEmpty(),
+                "category_id" to draft.categoryId?.toString().orEmpty(),
+                "location_building" to draft.locationBuilding,
+                "room_area" to draft.roomArea,
+                "description" to draft.description,
+                "urgency_level" to draft.urgencyLevel,
+                "preferred_schedule" to draft.preferredSchedule,
+                "contact_person" to draft.contactPerson,
+                "contact_number" to draft.contactNumber,
+                "additional_remarks" to draft.additionalRemarks,
+            )
+            for ((key, value) in fields) {
+                if (value.isNotBlank()) {
+                    writer.write("--$boundary\r\n")
+                    writer.write("Content-Disposition: form-data; name=\"$key\"\r\n\r\n")
+                    writer.write("$value\r\n")
+                }
+            }
+
+            // Photo file
+            writer.write("--$boundary\r\n")
+            writer.write("Content-Disposition: form-data; name=\"photo_path\"; filename=\"photo.jpg\"\r\n")
+            writer.write("Content-Type: image/jpeg\r\n\r\n")
+            writer.flush()
+
+            // Write photo bytes
+            val context = appContext
+            if (context != null) {
+                val uri = android.net.Uri.parse(draft.photoPath)
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    input.copyTo(connection.outputStream)
+                }
+            }
+
+            connection.outputStream.write("\r\n--$boundary--\r\n".toByteArray())
+            connection.outputStream.flush()
+        }
+
+        return parseSubmittedRequestResponse(readJson(connection, "Unable to submit request.")).getOrThrow()
     }
 
     override suspend fun loadPicRequests(token: String): Result<List<MaintenanceRequestSummary>> {

@@ -171,7 +171,11 @@ internal fun RequestForm(
                 onRemovePhoto = { selectedPhotoUri = null },
             )
 
-            FormTextField("Preferred Schedule (optional)", preferredSchedule, { preferredSchedule = it })
+            // Preferred schedule with date picker
+            PreferredSchedulePicker(
+                value = preferredSchedule,
+                onValueChange = { preferredSchedule = it },
+            )
             FormTextField("Contact Person", contactPerson, { contactPerson = it }, required = true)
             FormTextField("Contact Number", contactNumber, { contactNumber = it }, required = true)
             FormTextField("Additional Remarks (optional)", additionalRemarks, { additionalRemarks = it }, singleLine = false)
@@ -217,6 +221,82 @@ internal fun RequestForm(
                     text = if (isSubmitting) "Submitting…" else "Submit Request",
                     style = MaterialTheme.typography.labelLarge,
                 )
+            }
+        }
+    }
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun PreferredSchedulePicker(
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    val datePickerState = androidx.compose.material3.rememberDatePickerState(
+        selectableDates = object : androidx.compose.material3.SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val todayStart = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+                    set(java.util.Calendar.HOUR_OF_DAY, 0)
+                    set(java.util.Calendar.MINUTE, 0)
+                    set(java.util.Calendar.SECOND, 0)
+                    set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                return utcTimeMillis >= todayStart
+            }
+        },
+    )
+
+    if (showPicker) {
+        androidx.compose.material3.DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                            .format(java.util.Date(millis))
+                        onValueChange("$date 08:00:00")
+                    }
+                    showPicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showPicker = false }) { Text("Cancel") }
+            },
+        ) {
+            androidx.compose.material3.DatePicker(state = datePickerState)
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Preferred Schedule (optional)",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = { showPicker = true },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text(
+                    text = if (value.isBlank()) "Pick date" else value.take(10),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (value.isNotBlank()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(Icons.Outlined.Close, contentDescription = "Clear")
+                }
             }
         }
     }

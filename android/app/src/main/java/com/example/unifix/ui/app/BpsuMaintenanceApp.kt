@@ -72,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -95,8 +96,12 @@ import kotlinx.coroutines.launch
 fun BpsuMaintenanceApp(
     modifier: Modifier = Modifier,
     authApiClient: AuthApiClient = HttpAuthApiClient(),
-    maintenanceRequestApiClient: MaintenanceRequestApiClient = HttpMaintenanceRequestApiClient(),
+    maintenanceRequestApiClient: MaintenanceRequestApiClient? = null,
 ) {
+    val context = LocalContext.current
+    val requestApiClient = maintenanceRequestApiClient ?: remember {
+        HttpMaintenanceRequestApiClient(appContext = context)
+    }
     val coroutineScope = rememberCoroutineScope()
     var session by remember { mutableStateOf<AuthSession?>(null) }
     var isSigningIn by rememberSaveable { mutableStateOf(false) }
@@ -128,7 +133,7 @@ fun BpsuMaintenanceApp(
         DashboardScreen(
             role = dashboardRole,
             session = session,
-            maintenanceRequestApiClient = maintenanceRequestApiClient,
+            maintenanceRequestApiClient = requestApiClient,
             onSignOut = {
                 session = null
                 signInError = null

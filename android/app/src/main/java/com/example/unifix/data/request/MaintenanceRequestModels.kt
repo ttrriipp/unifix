@@ -305,6 +305,31 @@ fun MaintenanceRequestDraft.toJson(): String {
     """.trimIndent()
 }
 
+fun MaintenanceRequestDraft.toJsonWithoutPhoto(): String {
+    val preferredScheduleLine = preferredSchedule.trim().takeIf { it.isNotBlank() }?.let {
+        """"preferred_schedule": "${it.escapeJson()}","""
+    }.orEmpty()
+    val remarksLine = additionalRemarks.trim().takeIf { it.isNotBlank() }?.let {
+        """"additional_remarks": "${it.escapeJson()}","""
+    }.orEmpty()
+
+    return """
+        {
+          "office_id": $officeId,
+          "category_id": $categoryId,
+          "location_building": "${locationBuilding.trim().escapeJson()}",
+          "room_area": "${roomArea.trim().escapeJson()}",
+          "description": "${description.trim().escapeJson()}",
+          "urgency_level": "${urgencyLevel.escapeJson()}",
+          $preferredScheduleLine
+          "contact_person": "${contactPerson.trim().escapeJson()}",
+          "contact_number": "${contactNumber.trim().escapeJson()}",
+          $remarksLine
+          "client": "android"
+        }
+    """.trimIndent()
+}
+
 fun parseMasterDataResponses(officesJson: String, categoriesJson: String): Result<RequestMasterData> = runCatching {
     RequestMasterData(
         offices = parseOfficeOptions(officesJson),
