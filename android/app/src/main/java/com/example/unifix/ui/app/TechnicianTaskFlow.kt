@@ -36,7 +36,7 @@ fun TechnicianTaskFlow(
 ) {
     val token = session?.token
     val coroutineScope = rememberCoroutineScope()
-    var tasks by remember { mutableStateOf(previewPersonnelTasks()) }
+    var tasks by remember { mutableStateOf(if (token == null) previewPersonnelTasks() else emptyList()) }
     var selectedTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var isSaving by rememberSaveable { mutableStateOf(false) }

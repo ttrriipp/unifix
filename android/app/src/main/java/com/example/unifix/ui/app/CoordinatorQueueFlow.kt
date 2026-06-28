@@ -37,12 +37,12 @@ fun CoordinatorQueueFlow(
 ) {
     val token = session?.token
     val coroutineScope = rememberCoroutineScope()
-    var queue by remember { mutableStateOf(previewQueue()) }
+    var queue by remember { mutableStateOf(if (token == null) previewQueue() else emptyList()) }
     var selectedRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var actionMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
-    var personnelOptions by remember { mutableStateOf(previewPersonnelOptions()) }
+    var personnelOptions by remember { mutableStateOf(if (token == null) previewPersonnelOptions() else emptyList()) }
     val selectedRequest = queue.firstOrNull { it.id == selectedRequestId }
 
     LaunchedEffect(token) {
