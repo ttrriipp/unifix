@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
     {
         $now = now();
 
+        // ─── Roles ───────────────────────────────────────────────────────────────
+
         $roles = [
             'admin' => 'System administrator for users, master data, and reports.',
             'gesu' => 'GESU staff or foreman who assesses, queues, schedules, and monitors work.',
@@ -33,9 +35,17 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // ─── Offices ─────────────────────────────────────────────────────────────
+
         $offices = [
-            ['name' => 'General Services Unit', 'building' => 'Administration Building', 'contact_person' => 'GESU Office', 'contact_number' => '09000000001'],
-            ['name' => 'College of Engineering and Architecture', 'building' => 'CEA Building', 'contact_person' => 'CEA Office PIC', 'contact_number' => '09000000002'],
+            ['name' => 'General Services Unit', 'building' => 'Administration Building', 'contact_person' => 'Mario D. Santos', 'contact_number' => '09171234001'],
+            ['name' => 'College of Engineering and Architecture', 'building' => 'CEA Building', 'contact_person' => 'Elena R. Cruz', 'contact_number' => '09171234002'],
+            ['name' => 'College of Information and Communications Technology', 'building' => 'CICT Building', 'contact_person' => 'Roberto M. Flores', 'contact_number' => '09171234003'],
+            ['name' => 'College of Arts and Sciences', 'building' => 'CAS Building', 'contact_person' => 'Maria T. Reyes', 'contact_number' => '09171234004'],
+            ['name' => 'College of Business and Accountancy', 'building' => 'CBA Building', 'contact_person' => 'Jose P. Garcia', 'contact_number' => '09171234005'],
+            ['name' => 'Administration Office', 'building' => 'Administration Building', 'contact_person' => 'Ana L. Mendoza', 'contact_number' => '09171234006'],
+            ['name' => 'Registrar Office', 'building' => 'Administration Building', 'contact_person' => 'Carlos S. Ramos', 'contact_number' => '09171234007'],
+            ['name' => 'Library', 'building' => 'Library Building', 'contact_person' => 'Patricia V. Lim', 'contact_number' => '09171234008'],
         ];
 
         foreach ($offices as $office) {
@@ -44,6 +54,8 @@ class DatabaseSeeder extends Seeder
                 [...$office, 'status' => 'active', 'updated_at' => $now, 'created_at' => $now],
             );
         }
+
+        // ─── Categories ──────────────────────────────────────────────────────────
 
         foreach ([
             'Electrical',
@@ -62,20 +74,119 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // ─── Users ───────────────────────────────────────────────────────────────
+
         $roleIds = DB::table('roles')->pluck('id', 'name');
         $officeIds = DB::table('offices')->pluck('id', 'name');
+        $password = Hash::make('password');
 
-        $sampleUsers = [
-            ['name' => 'System Admin', 'email' => 'admin@example.test', 'employee_id' => 'BPSU-ADMIN-001', 'username' => 'admin', 'role_id' => $roleIds['admin'], 'office_id' => $officeIds['General Services Unit'], 'contact_number' => '09000001001'],
-            ['name' => 'GESU Foreman', 'email' => 'gesu@example.test', 'employee_id' => 'BPSU-GESU-001', 'username' => 'gesu', 'role_id' => $roleIds['gesu'], 'office_id' => $officeIds['General Services Unit'], 'contact_number' => '09000001002'],
-            ['name' => 'Maintenance Personnel', 'email' => 'personnel@example.test', 'employee_id' => 'BPSU-MP-001', 'username' => 'personnel', 'role_id' => $roleIds['personnel'], 'office_id' => $officeIds['General Services Unit'], 'contact_number' => '09000001003'],
-            ['name' => 'Office PIC', 'email' => 'pic@example.test', 'employee_id' => 'BPSU-PIC-001', 'username' => 'pic', 'role_id' => $roleIds['pic'], 'office_id' => $officeIds['College of Engineering and Architecture'], 'contact_number' => '09000001004'],
+        $users = [
+            // Admin
+            [
+                'name' => 'Mario D. Santos',
+                'email' => 'mario.santos@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2020-0001',
+                'username' => 'admin',
+                'role_id' => $roleIds['admin'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175551001',
+            ],
+            // GESU Coordinator (Foreman)
+            [
+                'name' => 'Ricardo B. Torres',
+                'email' => 'ricardo.torres@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2019-0045',
+                'username' => 'gesu',
+                'role_id' => $roleIds['gesu'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175551002',
+            ],
+            // GESU Staff
+            [
+                'name' => 'Fernando A. Villanueva',
+                'email' => 'fernando.villanueva@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2021-0012',
+                'username' => 'gesu2',
+                'role_id' => $roleIds['gesu'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175551003',
+            ],
+            // Maintenance Personnel - Electrician
+            [
+                'name' => 'Juan C. Dela Cruz',
+                'email' => 'juan.delacruz@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2018-0078',
+                'username' => 'personnel',
+                'role_id' => $roleIds['personnel'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175552001',
+            ],
+            // Maintenance Personnel - Plumber
+            [
+                'name' => 'Pedro M. Bautista',
+                'email' => 'pedro.bautista@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2019-0092',
+                'username' => 'personnel2',
+                'role_id' => $roleIds['personnel'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175552002',
+            ],
+            // Maintenance Personnel - Carpenter
+            [
+                'name' => 'Miguel R. Aquino',
+                'email' => 'miguel.aquino@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2020-0056',
+                'username' => 'personnel3',
+                'role_id' => $roleIds['personnel'],
+                'office_id' => $officeIds['General Services Unit'],
+                'contact_number' => '09175552003',
+            ],
+            // PIC - CEA
+            [
+                'name' => 'Elena R. Cruz',
+                'email' => 'elena.cruz@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2017-0034',
+                'username' => 'pic',
+                'role_id' => $roleIds['pic'],
+                'office_id' => $officeIds['College of Engineering and Architecture'],
+                'contact_number' => '09175553001',
+            ],
+            // PIC - CICT
+            [
+                'name' => 'Roberto M. Flores',
+                'email' => 'roberto.flores@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2018-0023',
+                'username' => 'pic2',
+                'role_id' => $roleIds['pic'],
+                'office_id' => $officeIds['College of Information and Communications Technology'],
+                'contact_number' => '09175553002',
+            ],
+            // PIC - CAS
+            [
+                'name' => 'Maria T. Reyes',
+                'email' => 'maria.reyes@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2016-0067',
+                'username' => 'pic3',
+                'role_id' => $roleIds['pic'],
+                'office_id' => $officeIds['College of Arts and Sciences'],
+                'contact_number' => '09175553003',
+            ],
+            // PIC - CBA
+            [
+                'name' => 'Jose P. Garcia',
+                'email' => 'jose.garcia@bpsu.edu.ph',
+                'employee_id' => 'BPSU-2019-0011',
+                'username' => 'pic4',
+                'role_id' => $roleIds['pic'],
+                'office_id' => $officeIds['College of Business and Accountancy'],
+                'contact_number' => '09175553004',
+            ],
         ];
 
-        foreach ($sampleUsers as $sampleUser) {
+        foreach ($users as $userData) {
             User::query()->updateOrCreate(
-                ['username' => $sampleUser['username']],
-                [...$sampleUser, 'password' => Hash::make('password'), 'status' => 'active'],
+                ['username' => $userData['username']],
+                [...$userData, 'password' => $password, 'status' => 'active'],
             );
         }
     }
