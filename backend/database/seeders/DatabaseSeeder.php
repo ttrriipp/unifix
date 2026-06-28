@@ -192,5 +192,30 @@ class DatabaseSeeder extends Seeder
                 [...$userData, 'password' => $password, 'status' => 'active'],
             );
         }
+
+        // ─── Personnel Office Assignments ────────────────────────────────────────
+        // Assign personnel to the offices they serve
+
+        $personnelUsers = User::query()
+            ->whereHas('role', fn ($q) => $q->where('name', 'personnel'))
+            ->get()
+            ->keyBy('username');
+
+        $officeAssignments = [
+            'personnel' => ['College of Engineering and Architecture', 'College of Information and Communications Technology', 'Administration Office'],
+            'personnel2' => ['College of Engineering and Architecture', 'College of Arts and Sciences', 'Library'],
+            'personnel3' => ['College of Business and Accountancy', 'College of Arts and Sciences', 'Registrar Office', 'Administration Office'],
+        ];
+
+        foreach ($officeAssignments as $username => $officeNames) {
+            $user = $personnelUsers->get($username);
+            if ($user) {
+                $assignedOfficeIds = collect($officeNames)
+                    ->map(fn ($name) => $officeIds->get($name))
+                    ->filter()
+                    ->all();
+                $user->servedOffices()->syncWithoutDetaching($assignedOfficeIds);
+            }
+        }
     }
 }

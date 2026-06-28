@@ -14,7 +14,7 @@ interface MaintenanceRequestApiClient {
     suspend fun confirmRequest(token: String, requestId: Long, draft: FeedbackDraft): Result<FeedbackResult>
     suspend fun reopenRequest(token: String, requestId: Long, draft: FeedbackDraft): Result<FeedbackResult>
     suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>>
-    suspend fun loadPersonnelOptions(token: String): Result<List<PersonnelOption>>
+    suspend fun loadPersonnelOptions(token: String, officeId: Long? = null): Result<List<PersonnelOption>>
     suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem>
     suspend fun assessRequest(token: String, requestId: Long, draft: GesuAssessmentDraft): Result<GesuQueueItem>
     suspend fun scheduleRequest(token: String, requestId: Long, draft: GesuScheduleDraft): Result<GesuQueueItem>
@@ -102,10 +102,15 @@ class HttpMaintenanceRequestApiClient(
         }
     }
 
-    override suspend fun loadPersonnelOptions(token: String): Result<List<PersonnelOption>> {
+    override suspend fun loadPersonnelOptions(token: String, officeId: Long?): Result<List<PersonnelOption>> {
         return withContext(Dispatchers.IO) {
             runCatching {
-                parsePersonnelOptionsResponse(getJson("$baseUrl/gesu/personnel", token)).getOrThrow()
+                val url = if (officeId != null) {
+                    "$baseUrl/gesu/personnel?office_id=$officeId"
+                } else {
+                    "$baseUrl/gesu/personnel"
+                }
+                parsePersonnelOptionsResponse(getJson(url, token)).getOrThrow()
             }
         }
     }

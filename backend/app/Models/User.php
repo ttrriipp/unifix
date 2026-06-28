@@ -41,4 +41,12 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Office::class);
     }
+
+    /**
+     * Offices this personnel user is assigned to serve.
+     */
+    public function servedOffices(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Office::class, 'personnel_offices');
+    }
 }

@@ -49,6 +49,7 @@ data class MaintenanceRequestSummary(
 data class GesuQueueItem(
     val id: Long,
     val requestNumber: String,
+    val officeId: Long? = null,
     val office: String?,
     val category: String?,
     val requestedBy: String?,
@@ -410,6 +411,7 @@ private fun parseGesuQueueItem(json: String): GesuQueueItem {
     return GesuQueueItem(
         id = requiredJsonLong(json, "id"),
         requestNumber = requiredJsonString(json, "request_number"),
+        officeId = optionalJsonLong(json, "office_id"),
         office = optionalJsonString(json, "office"),
         category = optionalJsonString(json, "category"),
         requestedBy = optionalJsonString(json, "requested_by"),

@@ -49,15 +49,20 @@ fun CoordinatorQueueFlow(
 
         isLoading = true
         val queueResult = maintenanceRequestApiClient.loadGesuQueue(token)
-        val personnelResult = maintenanceRequestApiClient.loadPersonnelOptions(token)
 
         queueResult
             .onSuccess { queue = it }
             .onFailure { actionMessage = it.message ?: "Unable to load request queue." }
-        personnelResult
+        isLoading = false
+    }
+
+    // Load personnel filtered by the selected request's office when navigating to schedule
+    LaunchedEffect(selectedRequestId, token) {
+        if (token == null || selectedRequestId == null) return@LaunchedEffect
+        val officeId = queue.firstOrNull { it.id == selectedRequestId }?.officeId
+        maintenanceRequestApiClient.loadPersonnelOptions(token, officeId)
             .onSuccess { personnelOptions = it }
             .onFailure { actionMessage = it.message ?: "Unable to load personnel list." }
-        isLoading = false
     }
 
     Column(

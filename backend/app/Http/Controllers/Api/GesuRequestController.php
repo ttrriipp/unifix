@@ -39,14 +39,19 @@ class GesuRequestController extends Controller
         ]);
     }
 
-    public function personnel()
+    public function personnel(Request $request)
     {
-        $personnel = User::query()
+        $query = User::query()
             ->with('office')
             ->where('status', 'active')
-            ->whereHas('role', fn ($query) => $query->where('name', 'personnel'))
-            ->orderBy('name')
-            ->get();
+            ->whereHas('role', fn ($q) => $q->where('name', 'personnel'));
+
+        if ($request->filled('office_id')) {
+            $officeId = (int) $request->input('office_id');
+            $query->whereHas('servedOffices', fn ($q) => $q->where('offices.id', $officeId));
+        }
+
+        $personnel = $query->orderBy('name')->get();
 
         return response()->json([
             'data' => $personnel->map(fn (User $user): array => [
@@ -192,6 +197,7 @@ class GesuRequestController extends Controller
         return [
             'id' => $maintenanceRequest->id,
             'request_number' => $maintenanceRequest->request_number,
+            'office_id' => $maintenanceRequest->office_id,
             'office' => $maintenanceRequest->office?->name,
             'category' => $maintenanceRequest->category?->name,
             'requested_by' => $maintenanceRequest->requestedBy?->name,
