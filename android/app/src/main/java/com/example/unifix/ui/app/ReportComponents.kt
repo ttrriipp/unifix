@@ -12,13 +12,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +44,7 @@ internal fun ReportFilterPanel(
     onFiltersChange: (ReportFilters) -> Unit,
     onApply: () -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(true) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -93,12 +98,18 @@ internal fun ReportFilterPanel(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                FormTextField("From (YYYY-MM-DD)", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                FormTextField("To (YYYY-MM-DD)", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
-                            }
+                            DatePickerField(
+                                label = "From",
+                                value = filters.dateFrom,
+                                onValueChange = { onFiltersChange(filters.copy(dateFrom = it)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                            DatePickerField(
+                                label = "To",
+                                value = filters.dateTo,
+                                onValueChange = { onFiltersChange(filters.copy(dateTo = it)) },
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -150,6 +161,66 @@ private fun FlowFilterChips(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DatePickerField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+    val datePickerState = rememberDatePickerState()
+
+    if (showPicker) {
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val date = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+                            .format(java.util.Date(millis))
+                        onValueChange(date)
+                    }
+                    showPicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) {
+                    Text("Cancel")
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
+        }
+    }
+
+    OutlinedButton(
+        onClick = { showPicker = true },
+        modifier = modifier.height(56.dp),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.Start,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value.ifBlank { "Select date" },
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (value.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
         }
     }
