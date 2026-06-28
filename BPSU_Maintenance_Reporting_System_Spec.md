@@ -15,10 +15,10 @@
 3. The system will be developed within **limited time**, so the scope will focus on essential maintenance reporting and monitoring features.
 4. Ordinary employees may report issues internally to their immediate superior or office person-in-charge, but only the **authorized Person-in-Charge (PIC) / Office Representative** will submit the official maintenance request using the Android app.
 5. The app will have role-based screens for:
-   - PIC / Office Representative
-   - GESU Staff / Foreman
-   - Maintenance Personnel
-   - System Admin
+   - Requester (`pic`)
+   - Maintenance Coordinator (`gesu`)
+   - Technician (`personnel`)
+   - Admin (`admin`)
 6. GESU Staff and Foreman may be combined into one role during development to reduce complexity.
 7. The system will not include offline sync, web dashboard, full procurement, QR/barcode inventory, or multi-campus deployment in the MVP.
 8. Photos will be optional, not required.
@@ -1106,6 +1106,53 @@ Build:
 
 Verification:
 - Completed requests can be confirmed and included in reports.
+
+### Phase 8: Post-MVP Android UX Navigation
+
+Build:
+- Dedicated role home screens
+- Dedicated workflow screens instead of one long role dashboard
+- Shared app header, app bar, and back navigation behavior
+- Role display labels:
+  - `pic` -> Requester
+  - `gesu` -> Maintenance Coordinator
+  - `personnel` -> Technician
+  - `admin` -> Admin
+
+Requester screens:
+- Home
+- New Request
+- My Requests
+- Request Detail
+- Feedback / Confirm Completion
+
+Maintenance Coordinator screens:
+- Home
+- Request Queue
+- Request Detail
+- Assessment
+- Schedule / Assign Technician
+- Reports
+
+Technician screens:
+- Home
+- Assigned Tasks
+- Task Detail
+- Work Update
+- Materials Used
+- Complete Task
+
+Admin screens:
+- Home
+- Reports
+- Report Filters
+- Report Detail
+
+Verification:
+- Existing request workflow remains functional end-to-end.
+- Users can move between dedicated screens and return without losing obvious context.
+- Android role labels use user-facing display names while backend role codes remain unchanged.
+- Android unit tests and debug build pass.
 
 ---
 

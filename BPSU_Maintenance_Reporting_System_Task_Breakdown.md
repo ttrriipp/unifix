@@ -4,7 +4,7 @@
 **Updated:** June 28, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-16 completed and committed
+**Current status:** Tasks 1-17 completed and committed; post-MVP Android UX phase approved
 
 ---
 
@@ -16,6 +16,7 @@ This task breakdown is the standalone Phase 3 task plan for implementing the app
 2. Android app shell and login next.
 3. Request lifecycle features after authentication is stable.
 4. Reports and SMS logging after core request flow exists.
+5. Post-MVP Android UX navigation makes the working flows easier to use through dedicated screens.
 
 The Android app remains the only user-facing MVP client. The Laravel backend provides API authentication, role checks, persistence, request workflow APIs, reports, and SMS logging.
 
@@ -89,12 +90,21 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `24b7248` - `Add Android feedback and reports`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
 
+- [x] Task 17: SMS Template and Failure Handling Pass
+  Commit: `621ad06` - `Add SMS notification templates and failure handling`
+  Verification: `php artisan test --compact --filter=SmsNotificationTest`, `php artisan test --compact`
+
+- [x] Post-MVP Fix: Android report parsing without feedback
+  Commit: `d4ed04b` - `Fix Android report parsing without feedback`
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 36 tests passed, 153 assertions
+- Latest backend verified result: 39 tests passed, 189 assertions
+- Latest Android parser/report fix verified with unit tests and debug build.
 
 ---
 
@@ -105,8 +115,10 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - Auth uses Laravel Sanctum bearer tokens for Android API requests.
 - Roles are `admin`, `gesu`, `personnel`, and `pic`.
 - GESU Staff and Foreman are represented by one `gesu` role for the MVP.
+- Android display labels map backend role codes to `Requester`, `Maintenance Coordinator`, `Technician`, and `Admin`.
 - Backend stores schedule as `scheduled_at` to keep date and time together.
 - SMS is first implemented as durable `sms_logs` records and templates; sending provider integration comes later.
+- Post-MVP Android UX work keeps the Laravel API contract stable and improves navigation in the app only.
 
 ---
 
@@ -499,6 +511,133 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ---
 
+## Task 18: Android Navigation Foundation and Role Labels
+
+**Status:** Pending
+
+**Description:** Replace the one-page dashboard shell with a small in-app navigation model, shared app bar/header, role home entry points, and approved display labels while keeping backend role codes unchanged.
+
+**Acceptance criteria:**
+- [ ] Backend role codes still use `pic`, `gesu`, `personnel`, and `admin`.
+- [ ] Android displays `Requester`, `Maintenance Coordinator`, `Technician`, and `Admin`.
+- [ ] Signed-in and preview users land on role home screens instead of a long stacked dashboard.
+- [ ] Users can navigate back from child screens to the role home.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual login/preview role navigation smoke test.
+
+**Dependencies:** Tasks 4-17
+**Estimated scope:** Medium
+
+---
+
+## Task 19: Requester Dedicated Screens
+
+**Status:** Pending
+
+**Description:** Split the Requester experience into dedicated screens for home, new request, my requests, request detail, and feedback/confirmation.
+
+**Acceptance criteria:**
+- [ ] Requester can submit a new request from a dedicated New Request screen.
+- [ ] Requester can review own requests from a My Requests screen.
+- [ ] Requester can open a request detail screen and confirm or reopen completed work from a focused feedback screen.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual Requester submit, track, and feedback walkthrough on physical device.
+
+**Dependencies:** Task 18
+**Estimated scope:** Medium
+
+---
+
+## Task 20: Maintenance Coordinator Dedicated Screens
+
+**Status:** Pending
+
+**Description:** Split the Maintenance Coordinator experience into dedicated screens for queue review, request detail, assessment, scheduling/assignment, and reports.
+
+**Acceptance criteria:**
+- [ ] Maintenance Coordinator can open a request queue screen and drill into request detail.
+- [ ] Receive, assessment, and scheduling actions happen on focused screens with clear primary actions.
+- [ ] Reports remain available from the Maintenance Coordinator home without crowding the queue workflow.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual Coordinator receive, assess, schedule, and report walkthrough on physical device.
+
+**Dependencies:** Task 18
+**Estimated scope:** Medium
+
+---
+
+## Task 21: Technician Dedicated Screens
+
+**Status:** Pending
+
+**Description:** Split the Technician experience into dedicated screens for assigned tasks, task detail, work update, materials used, and completion.
+
+**Acceptance criteria:**
+- [ ] Technician can view assigned tasks from a dedicated list screen.
+- [ ] Technician can open task detail before starting or updating work.
+- [ ] Work update, materials, and completion actions are presented as focused screens or steps.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual Technician start, update, materials, and complete walkthrough on physical device.
+
+**Dependencies:** Task 18
+**Estimated scope:** Medium
+
+---
+
+## Task 22: Admin Report Experience
+
+**Status:** Pending
+
+**Description:** Give Admin a dedicated report workflow with report home, filter controls, results list, and report detail view.
+
+**Acceptance criteria:**
+- [ ] Admin lands on an Admin home screen with reports as the primary workflow.
+- [ ] Report filters are easier to scan and apply than the current stacked form.
+- [ ] Admin can open report details without losing filter context.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual Admin reports filter/results/detail walkthrough on physical device.
+
+**Dependencies:** Task 18
+**Estimated scope:** Medium
+
+---
+
+## Task 23: Post-MVP UX Polish and Manual QA
+
+**Status:** Pending
+
+**Description:** Polish empty states, loading states, error messages, spacing, and physical-device QA for the dedicated-screen Android UX.
+
+**Acceptance criteria:**
+- [ ] Empty states explain what the user can do next without exposing technical parser/API messages.
+- [ ] Loading and error states are consistent across Requester, Maintenance Coordinator, Technician, and Admin screens.
+- [ ] Full physical-device workflow passes across all roles.
+
+**Verification:**
+- [ ] `.\gradlew.bat :app:testDebugUnitTest`
+- [ ] `.\gradlew.bat :app:assembleDebug`
+- [ ] Manual full workflow: Requester submit -> Coordinator assess/schedule -> Technician complete -> Requester confirm -> Admin/Coordinator reports.
+
+**Dependencies:** Tasks 19-22
+**Estimated scope:** Medium
+
+---
+
 ## Checkpoints
 
 ### Checkpoint 1: Backend Foundation
@@ -548,6 +687,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - [x] SMS logs are created for major events.
 - [x] Backend verification commands pass for Task 17.
 
+### Checkpoint 6: Post-MVP Android UX Navigation
+
+**Status:** Approved; implementation pending
+
+- [ ] Role labels use Requester, Maintenance Coordinator, Technician, and Admin across Android UI.
+- [ ] Each role has a dedicated home screen.
+- [ ] Core workflows use dedicated screens instead of one long dashboard.
+- [ ] Android unit tests and debug build pass after each UX slice.
+- [ ] Full physical-device role walkthrough passes after Task 23.
+
 ---
 
 ## Parallelization Notes
@@ -555,6 +704,8 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - Safe to parallelize after Task 5: Android UI polish for role dashboards and backend master-data API tests.
 - Must remain sequential: database migrations, request lifecycle status rules, and API contracts used by Android.
 - Needs coordination: request/assessment/scheduling API response shapes before Android screens are wired to them.
+- For Tasks 19-22, role-specific screen work can proceed independently only after Task 18 defines shared navigation, role labels, and app bar behavior.
+- Task 23 must remain last because it verifies the whole dedicated-screen experience across roles.
 
 ---
 
@@ -566,3 +717,4 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 Resolved:
 - App language: English.
+- Android role display labels: `pic` -> Requester, `gesu` -> Maintenance Coordinator, `personnel` -> Technician, `admin` -> Admin.
