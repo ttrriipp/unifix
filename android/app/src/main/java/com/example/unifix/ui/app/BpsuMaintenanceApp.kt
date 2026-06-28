@@ -450,7 +450,6 @@ private fun DashboardScreen(
                 WelcomeCard(
                     role = role,
                     session = session,
-                    onSignOutClick = { showSignOutDialog = true },
                 )
             }
 
@@ -467,7 +466,7 @@ private fun DashboardScreen(
 }
 
 @Composable
-private fun WelcomeCard(role: UserRole, session: AuthSession?, onSignOutClick: () -> Unit) {
+private fun WelcomeCard(role: UserRole, session: AuthSession?) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -506,15 +505,6 @@ private fun WelcomeCard(role: UserRole, session: AuthSession?, onSignOutClick: (
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            TextButton(onClick = onSignOutClick) {
-                Icon(
-                    Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Text("Sign out", style = MaterialTheme.typography.labelMedium)
             }
         }
     }

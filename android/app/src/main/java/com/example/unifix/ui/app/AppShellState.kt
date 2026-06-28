@@ -58,8 +58,7 @@ fun roleHomeScreen(role: UserRole): AppScreen {
 fun parentScreen(screen: AppScreen): AppScreen? {
     return when (screen) {
         AppScreen.RequesterNewRequest,
-        AppScreen.RequesterRequestDetail,
-        AppScreen.RequesterAccount -> AppScreen.RequesterHome
+        AppScreen.RequesterRequestDetail -> AppScreen.RequesterHome
         AppScreen.CoordinatorQueue,
         AppScreen.CoordinatorReports -> AppScreen.CoordinatorHome
         AppScreen.CoordinatorRequestDetail,
@@ -68,6 +67,7 @@ fun parentScreen(screen: AppScreen): AppScreen? {
         AppScreen.TechnicianTaskDetail -> AppScreen.TechnicianTasks
         AppScreen.AdminReports -> AppScreen.AdminHome
         AppScreen.RequesterHome,
+        AppScreen.RequesterAccount,
         AppScreen.CoordinatorHome,
         AppScreen.TechnicianHome,
         AppScreen.AdminHome -> null

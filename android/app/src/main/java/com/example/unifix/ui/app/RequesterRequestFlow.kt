@@ -159,53 +159,70 @@ fun RequesterRequestPanel(
                 if (selectedRequest == null) {
                     InfoBanner("Select a request to view details.", type = BannerType.Info)
                 } else {
-                    // Request detail with inline feedback if completed
-                    RequestDetailPanel(
-                        request = selectedRequest,
-                        onFeedback = {}, // feedback is inline below
-                    )
+                    var showFeedbackDialog by rememberSaveable { mutableStateOf(false) }
 
-                    if (selectedRequest.currentStatus == "completed") {
-                        RequesterFeedbackPanel(
-                            request = selectedRequest,
-                            isSaving = isFeedbackSaving,
-                            onSubmit = { draft ->
-                                val errors = draft.validationErrors()
-                                if (errors.isNotEmpty()) {
-                                    formMessage = errors.first()
-                                    return@RequesterFeedbackPanel
-                                }
-
-                                if (token == null) {
-                                    formMessage = "Preview mode: feedback is available after login."
-                                    return@RequesterFeedbackPanel
-                                }
-
-                                isFeedbackSaving = true
-                                formMessage = null
-                                coroutineScope.launch {
-                                    val result = if (draft.isSatisfactory) {
-                                        maintenanceRequestApiClient.confirmRequest(token, selectedRequest.id, draft)
-                                    } else {
-                                        maintenanceRequestApiClient.reopenRequest(token, selectedRequest.id, draft)
-                                    }
-
-                                    result
-                                        .onSuccess { feedback ->
-                                            val index = recentRequests.indexOfFirst { it.id == feedback.requestId }
-                                            if (index >= 0) {
-                                                recentRequests[index] = recentRequests[index].copy(currentStatus = feedback.currentStatus)
-                                            }
-                                            formMessage = "Feedback saved for ${feedback.requestNumber}."
-                                        }
-                                        .onFailure {
-                                            formMessage = it.message ?: "Unable to save feedback."
-                                        }
-                                    isFeedbackSaving = false
-                                }
+                    // Feedback dialog
+                    if (showFeedbackDialog && selectedRequest.currentStatus == "completed") {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showFeedbackDialog = false },
+                            title = {
+                                Text(
+                                    "Feedback for ${selectedRequest.requestNumber}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
                             },
+                            text = {
+                                RequesterFeedbackPanel(
+                                    request = selectedRequest,
+                                    isSaving = isFeedbackSaving,
+                                    onSubmit = { draft ->
+                                        val errors = draft.validationErrors()
+                                        if (errors.isNotEmpty()) {
+                                            formMessage = errors.first()
+                                            return@RequesterFeedbackPanel
+                                        }
+
+                                        if (token == null) {
+                                            formMessage = "Preview mode: feedback is available after login."
+                                            return@RequesterFeedbackPanel
+                                        }
+
+                                        isFeedbackSaving = true
+                                        formMessage = null
+                                        coroutineScope.launch {
+                                            val result = if (draft.isSatisfactory) {
+                                                maintenanceRequestApiClient.confirmRequest(token, selectedRequest.id, draft)
+                                            } else {
+                                                maintenanceRequestApiClient.reopenRequest(token, selectedRequest.id, draft)
+                                            }
+
+                                            result
+                                                .onSuccess { feedback ->
+                                                    val index = recentRequests.indexOfFirst { it.id == feedback.requestId }
+                                                    if (index >= 0) {
+                                                        recentRequests[index] = recentRequests[index].copy(currentStatus = feedback.currentStatus)
+                                                    }
+                                                    formMessage = "Feedback saved for ${feedback.requestNumber}."
+                                                    showFeedbackDialog = false
+                                                }
+                                                .onFailure {
+                                                    formMessage = it.message ?: "Unable to save feedback."
+                                                }
+                                            isFeedbackSaving = false
+                                        }
+                                    },
+                                )
+                            },
+                            confirmButton = {},
                         )
                     }
+
+                    // Detail card
+                    RequestDetailPanel(
+                        request = selectedRequest,
+                        onFeedback = { showFeedbackDialog = true },
+                    )
 
                     if (formMessage != null) {
                         InfoBanner(
