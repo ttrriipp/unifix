@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,10 +22,16 @@ import com.example.unifix.data.request.PersonnelTaskItem
 import com.example.unifix.data.request.validationErrors
 import kotlinx.coroutines.launch
 
+/**
+ * Technician task flow — handles TechnicianTasks (list) and TechnicianTaskDetail (work update)
+ * screens with shared state.
+ */
 @Composable
-fun PersonnelTasksPanel(
+fun TechnicianTaskFlow(
+    screen: AppScreen,
     session: AuthSession?,
     maintenanceRequestApiClient: MaintenanceRequestApiClient,
+    onNavigate: (AppScreen) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val token = session?.token
@@ -35,7 +42,7 @@ fun PersonnelTasksPanel(
     var isSaving by rememberSaveable { mutableStateOf(false) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var hasRecordedAction by rememberSaveable { mutableStateOf(false) }
-    val selectedTask = tasks.firstOrNull { it.id == selectedTaskId } ?: tasks.firstOrNull()
+    val selectedTask = tasks.firstOrNull { it.id == selectedTaskId }
 
     LaunchedEffect(token) {
         if (token == null) return@LaunchedEffect
@@ -51,94 +58,120 @@ fun PersonnelTasksPanel(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SectionHeader(
-            title = "Assigned Tasks",
-            subtitle = "Review scheduled work assigned to your account.",
-            icon = Icons.Outlined.Build,
-        )
+        when (screen) {
+            AppScreen.TechnicianTasks -> {
+                // Task list screen
+                SectionHeader(
+                    title = "Assigned Tasks",
+                    subtitle = "Review scheduled work assigned to your account.",
+                    icon = Icons.Outlined.Build,
+                )
 
-        if (isLoading) {
-            InfoBanner("Loading assigned tasks…", type = BannerType.Info)
-        }
+                if (isLoading) {
+                    InfoBanner("Loading assigned tasks…", type = BannerType.Info)
+                }
 
-        if (message != null) {
-            InfoBanner(
-                message.orEmpty(),
-                type = if (message?.startsWith("Unable") == true) BannerType.Error else BannerType.Success,
-            )
-        }
+                if (message != null) {
+                    InfoBanner(
+                        message.orEmpty(),
+                        type = if (message?.startsWith("Unable") == true) BannerType.Error else BannerType.Success,
+                    )
+                }
 
-        PersonnelTaskList(
-            tasks = tasks,
-            selectedTask = selectedTask,
-            onSelect = {
-                selectedTaskId = it.id
-                hasRecordedAction = false
-            },
-        )
+                if (tasks.isEmpty() && !isLoading) {
+                    EmptyState(
+                        icon = Icons.Outlined.Inbox,
+                        title = "No tasks assigned",
+                        subtitle = "Scheduled tasks assigned to your account will appear here.",
+                    )
+                } else {
+                    PersonnelTaskList(
+                        tasks = tasks,
+                        selectedTask = selectedTask,
+                        onSelect = { task ->
+                            selectedTaskId = task.id
+                            hasRecordedAction = false
+                            onNavigate(AppScreen.TechnicianTaskDetail)
+                        },
+                    )
+                }
+            }
 
-        if (selectedTask != null) {
-            PersonnelWorkPanel(
-                task = selectedTask,
-                hasRecordedAction = hasRecordedAction,
-                isSaving = isSaving,
-                onStart = { remarks ->
-                    if (token == null) {
-                        message = "Preview mode: start action is available after login."
-                        return@PersonnelWorkPanel
-                    }
-
-                    isSaving = true
-                    coroutineScope.launch {
-                        maintenanceRequestApiClient.startPersonnelTask(token, selectedTask.id, remarks)
-                            .onSuccess { updated ->
-                                tasks = tasks.replaceTask(updated)
-                                message = "Task ${updated.requestNumber} started."
+            AppScreen.TechnicianTaskDetail -> {
+                // Work update screen for the selected task
+                if (selectedTask == null) {
+                    InfoBanner("Select a task from the list.", type = BannerType.Info)
+                } else {
+                    PersonnelWorkPanel(
+                        task = selectedTask,
+                        hasRecordedAction = hasRecordedAction,
+                        isSaving = isSaving,
+                        onStart = { remarks ->
+                            if (token == null) {
+                                message = "Preview mode: start action is available after login."
+                                return@PersonnelWorkPanel
                             }
-                            .onFailure { message = it.message ?: "Unable to start task." }
-                        isSaving = false
-                    }
-                },
-                onRecordUpdate = { draft ->
-                    val errors = draft.validationErrors()
-                    if (errors.isNotEmpty()) {
-                        message = errors.first()
-                        return@PersonnelWorkPanel
-                    }
-                    if (token == null) {
-                        message = "Preview mode: work update is available after login."
-                        return@PersonnelWorkPanel
-                    }
-
-                    isSaving = true
-                    coroutineScope.launch {
-                        maintenanceRequestApiClient.submitWorkUpdate(token, selectedTask.id, draft)
-                            .onSuccess {
-                                hasRecordedAction = true
-                                message = "Work update recorded for ${selectedTask.requestNumber}."
+                            isSaving = true
+                            coroutineScope.launch {
+                                maintenanceRequestApiClient.startPersonnelTask(token, selectedTask.id, remarks)
+                                    .onSuccess { updated ->
+                                        tasks = tasks.replaceTask(updated)
+                                        message = "Task ${updated.requestNumber} started."
+                                    }
+                                    .onFailure { message = it.message ?: "Unable to start task." }
+                                isSaving = false
                             }
-                            .onFailure { message = it.message ?: "Unable to record work update." }
-                        isSaving = false
-                    }
-                },
-                onComplete = { remarks ->
-                    if (token == null) {
-                        message = "Preview mode: completion is available after login."
-                        return@PersonnelWorkPanel
-                    }
-
-                    isSaving = true
-                    coroutineScope.launch {
-                        maintenanceRequestApiClient.completePersonnelTask(token, selectedTask.id, remarks)
-                            .onSuccess { updated ->
-                                tasks = tasks.replaceTask(updated)
-                                message = "Task ${updated.requestNumber} marked completed."
+                        },
+                        onRecordUpdate = { draft ->
+                            val errors = draft.validationErrors()
+                            if (errors.isNotEmpty()) {
+                                message = errors.first()
+                                return@PersonnelWorkPanel
                             }
-                            .onFailure { message = it.message ?: "Unable to complete task." }
-                        isSaving = false
+                            if (token == null) {
+                                message = "Preview mode: work update is available after login."
+                                return@PersonnelWorkPanel
+                            }
+                            isSaving = true
+                            coroutineScope.launch {
+                                maintenanceRequestApiClient.submitWorkUpdate(token, selectedTask.id, draft)
+                                    .onSuccess {
+                                        hasRecordedAction = true
+                                        message = "Work update recorded for ${selectedTask.requestNumber}."
+                                    }
+                                    .onFailure { message = it.message ?: "Unable to record work update." }
+                                isSaving = false
+                            }
+                        },
+                        onComplete = { remarks ->
+                            if (token == null) {
+                                message = "Preview mode: completion is available after login."
+                                return@PersonnelWorkPanel
+                            }
+                            isSaving = true
+                            coroutineScope.launch {
+                                maintenanceRequestApiClient.completePersonnelTask(token, selectedTask.id, remarks)
+                                    .onSuccess { updated ->
+                                        tasks = tasks.replaceTask(updated)
+                                        message = "Task ${updated.requestNumber} marked completed."
+                                        onNavigate(AppScreen.TechnicianTasks)
+                                    }
+                                    .onFailure { message = it.message ?: "Unable to complete task." }
+                                isSaving = false
+                            }
+                        },
+                    )
+
+                    if (message != null) {
+                        InfoBanner(
+                            message.orEmpty(),
+                            type = if (message?.startsWith("Unable") == true) BannerType.Error else BannerType.Success,
+                        )
                     }
-                },
-            )
+                }
+            }
+
+            else -> Unit
         }
     }
 }

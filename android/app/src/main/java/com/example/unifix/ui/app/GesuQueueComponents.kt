@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,11 +30,7 @@ internal fun GesuQueueList(
     onSelect: (GesuQueueItem) -> Unit,
 ) {
     if (queue.isEmpty()) {
-        EmptyState(
-            icon = Icons.Outlined.Inbox,
-            title = "Queue is empty",
-            subtitle = "No submitted or active requests are waiting.",
-        )
+        // Empty state handled by caller
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             queue.forEach { item ->

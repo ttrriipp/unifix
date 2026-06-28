@@ -19,9 +19,12 @@ enum class AppScreen {
     RequesterFeedback,
     CoordinatorHome,
     CoordinatorQueue,
+    CoordinatorRequestDetail,
+    CoordinatorSchedule,
     CoordinatorReports,
     TechnicianHome,
     TechnicianTasks,
+    TechnicianTaskDetail,
     AdminHome,
     AdminReports,
 }
@@ -61,7 +64,10 @@ fun parentScreen(screen: AppScreen): AppScreen? {
         AppScreen.RequesterFeedback -> AppScreen.RequesterHome
         AppScreen.CoordinatorQueue,
         AppScreen.CoordinatorReports -> AppScreen.CoordinatorHome
+        AppScreen.CoordinatorRequestDetail,
+        AppScreen.CoordinatorSchedule -> AppScreen.CoordinatorQueue
         AppScreen.TechnicianTasks -> AppScreen.TechnicianHome
+        AppScreen.TechnicianTaskDetail -> AppScreen.TechnicianTasks
         AppScreen.AdminReports -> AppScreen.AdminHome
         AppScreen.RequesterHome,
         AppScreen.CoordinatorHome,

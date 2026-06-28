@@ -425,9 +425,13 @@ private fun RoleScreenContent(
             onNavigate = onNavigate,
         )
         AppScreen.CoordinatorHome -> CoordinatorHomeContent(onNavigate = onNavigate)
-        AppScreen.CoordinatorQueue -> GesuQueuePanel(
+        AppScreen.CoordinatorQueue,
+        AppScreen.CoordinatorRequestDetail,
+        AppScreen.CoordinatorSchedule -> CoordinatorQueueFlow(
+            screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
+            onNavigate = onNavigate,
         )
         AppScreen.CoordinatorReports,
         AppScreen.AdminReports -> ReportsPanel(
@@ -435,9 +439,12 @@ private fun RoleScreenContent(
             maintenanceRequestApiClient = maintenanceRequestApiClient,
         )
         AppScreen.TechnicianHome -> TechnicianHomeContent(onNavigate = onNavigate)
-        AppScreen.TechnicianTasks -> PersonnelTasksPanel(
+        AppScreen.TechnicianTasks,
+        AppScreen.TechnicianTaskDetail -> TechnicianTaskFlow(
+            screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
+            onNavigate = onNavigate,
         )
         AppScreen.AdminHome -> AdminHomeContent(onNavigate = onNavigate)
     }
@@ -512,7 +519,7 @@ private fun AdminHomeContent(onNavigate: (AppScreen) -> Unit) {
 }
 
 @Composable
-private fun HomeActionCard(
+internal fun HomeActionCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -615,9 +622,12 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.RequesterFeedback -> "Feedback"
         AppScreen.CoordinatorHome -> "Home"
         AppScreen.CoordinatorQueue -> "Request Queue"
+        AppScreen.CoordinatorRequestDetail -> "Request Detail"
+        AppScreen.CoordinatorSchedule -> "Schedule & Assign"
         AppScreen.CoordinatorReports -> "Reports"
         AppScreen.TechnicianHome -> "Home"
         AppScreen.TechnicianTasks -> "My Tasks"
+        AppScreen.TechnicianTaskDetail -> "Task Detail"
         AppScreen.AdminHome -> "Home"
         AppScreen.AdminReports -> "Reports"
     }
