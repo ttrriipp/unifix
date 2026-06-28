@@ -537,7 +537,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 ## Task 19: Requester Dedicated Screens
 
 **Status:** Completed
-**Commit:** Pending implementation commit
+**Commit:** `763e739`
 
 **Description:** Split the Requester experience into dedicated screens for home, new request, my requests, request detail, and feedback/confirmation.
 
