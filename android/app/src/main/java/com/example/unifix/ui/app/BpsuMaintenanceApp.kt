@@ -159,17 +159,16 @@ private fun LoginScreen(
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(Modifier.height(48.dp))
+                Spacer(Modifier.height(16.dp))
                 LoginHeader()
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(24.dp))
                 LoginForm(
                     isSigningIn = isSigningIn,
                     signInError = signInError,
                     onLogin = onLogin,
                 )
-                Spacer(Modifier.height(32.dp))
+                Spacer(Modifier.height(24.dp))
                 LoginFooter()
-                Spacer(Modifier.height(48.dp))
             }
         }
     }
