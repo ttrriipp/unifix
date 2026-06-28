@@ -114,15 +114,29 @@ internal fun ReportFilterPanel(
                     }
                 }
             }
-            Button(
-                onClick = onApply,
-                enabled = !isLoading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp),
-                shape = MaterialTheme.shapes.medium,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(if (isLoading) "Loading…" else "Apply Filters")
+                OutlinedButton(
+                    onClick = { onFiltersChange(ReportFilters()) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(44.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text("Clear")
+                }
+                Button(
+                    onClick = onApply,
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .weight(2f)
+                        .height(44.dp),
+                    shape = MaterialTheme.shapes.medium,
+                ) {
+                    Text(if (isLoading) "Loading…" else "Apply Filters")
+                }
             }
         }
     }
