@@ -45,7 +45,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -94,11 +93,10 @@ fun BpsuMaintenanceApp(
 ) {
     val coroutineScope = rememberCoroutineScope()
     var session by remember { mutableStateOf<AuthSession?>(null) }
-    var previewRole by rememberSaveable { mutableStateOf<UserRole?>(null) }
     var isSigningIn by rememberSaveable { mutableStateOf(false) }
     var signInError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val dashboardRole = session?.user?.role ?: previewRole
+    val dashboardRole = session?.user?.role
 
     if (dashboardRole == null) {
         LoginScreen(
@@ -111,7 +109,6 @@ fun BpsuMaintenanceApp(
                     authApiClient.login(LoginRequest(login = login, password = password))
                         .onSuccess {
                             session = it
-                            previewRole = null
                         }
                         .onFailure {
                             signInError = it.message ?: "Unable to sign in."
@@ -119,7 +116,6 @@ fun BpsuMaintenanceApp(
                     isSigningIn = false
                 }
             },
-            onPreviewRole = { previewRole = it },
             modifier = modifier,
         )
     } else {
@@ -129,7 +125,6 @@ fun BpsuMaintenanceApp(
             maintenanceRequestApiClient = maintenanceRequestApiClient,
             onSignOut = {
                 session = null
-                previewRole = null
                 signInError = null
             },
             modifier = modifier,
@@ -144,7 +139,6 @@ private fun LoginScreen(
     isSigningIn: Boolean,
     signInError: String?,
     onLogin: (String, String) -> Unit,
-    onPreviewRole: (UserRole) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -164,8 +158,6 @@ private fun LoginScreen(
                 signInError = signInError,
                 onLogin = onLogin,
             )
-            RolePreviewSection(onPreviewRole = onPreviewRole)
-            ApiEndpointFooter()
         }
     }
 }
@@ -261,81 +253,6 @@ private fun LoginForm(
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun RolePreviewSection(onPreviewRole: (UserRole) -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = "Preview dashboards",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(
-                UserRole.PIC to "Requester",
-                UserRole.GESU to "Coordinator",
-            ).forEach { (role, label) ->
-                FilledTonalButton(
-                    onClick = { onPreviewRole(role) },
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(vertical = 10.dp),
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf(
-                UserRole.PERSONNEL to "Technician",
-                UserRole.ADMIN to "Admin",
-            ).forEach { (role, label) ->
-                FilledTonalButton(
-                    onClick = { onPreviewRole(role) },
-                    modifier = Modifier.weight(1f),
-                    shape = MaterialTheme.shapes.medium,
-                    contentPadding = PaddingValues(vertical = 10.dp),
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ApiEndpointFooter() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = "API Endpoint",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = DefaultApiBaseUrl,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
