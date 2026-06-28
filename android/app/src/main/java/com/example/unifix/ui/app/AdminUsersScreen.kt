@@ -379,12 +379,22 @@ private fun AdminUserForm(
         if (selectedRole == "personnel") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Specialization", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    specializations.filter { it.isNotBlank() }.forEach { spec ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val specOptions = listOf(
+                        "electrician" to "Electrician",
+                        "plumber" to "Plumber",
+                        "carpenter" to "Carpenter",
+                        "hvac_technician" to "HVAC",
+                        "general_maintenance" to "General",
+                    )
+                    specOptions.forEach { (value, label) ->
                         FilterChip(
-                            selected = selectedSpecialization == spec,
-                            onClick = { selectedSpecialization = spec },
-                            label = { Text(spec.replace("_", " ").replaceFirstChar { it.titlecase() }, style = MaterialTheme.typography.labelSmall) },
+                            selected = selectedSpecialization == value,
+                            onClick = { selectedSpecialization = value },
+                            label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                         )
                     }
                 }
