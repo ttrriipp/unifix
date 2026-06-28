@@ -74,7 +74,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
 
 - [x] Task 13: Backend Work Updates, Materials, and Completion
-  Commit: Pending current Task 13 implementation commit
+  Commit: `8942bc8` - `Add backend personnel work updates`
   Verification: `php artisan test --compact --filter=WorkUpdateApiTest`, `php artisan test --compact`
 
 ### Current Verification Baseline
@@ -379,7 +379,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 **Status:** Completed
 
-**Commit:** Pending current Task 13 implementation commit
+**Commit:** `8942bc8`
 
 **Description:** Add personnel endpoints for starting work, recording action taken, recording materials used, and marking requests completed.
 
