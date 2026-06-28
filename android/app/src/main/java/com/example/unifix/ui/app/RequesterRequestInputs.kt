@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -57,12 +56,22 @@ internal fun FormTextField(
     value: String,
     onValueChange: (String) -> Unit,
     singleLine: Boolean = true,
+    required: Boolean = false,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(label) },
+        label = {
+            if (required) {
+                Row {
+                    Text(label)
+                    Text(" *", color = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                Text(label)
+            }
+        },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
         shape = MaterialTheme.shapes.medium,

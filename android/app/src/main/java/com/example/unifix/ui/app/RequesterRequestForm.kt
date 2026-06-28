@@ -2,6 +2,7 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -71,7 +72,12 @@ internal fun RequestForm(
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
                         .fillMaxWidth(),
                     readOnly = true,
-                    label = { Text("Office / College") },
+                    label = {
+                        Row {
+                            Text("Office / College")
+                            Text(" *", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = officeExpanded) },
                     shape = MaterialTheme.shapes.medium,
                 )
@@ -104,7 +110,12 @@ internal fun RequestForm(
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
                         .fillMaxWidth(),
                     readOnly = true,
-                    label = { Text("Maintenance Category") },
+                    label = {
+                        Row {
+                            Text("Maintenance Category")
+                            Text(" *", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
                     shape = MaterialTheme.shapes.medium,
                 )
@@ -125,12 +136,12 @@ internal fun RequestForm(
             }
 
             UrgencySelector(selected = urgency, onSelected = { urgency = it })
-            FormTextField("Location / Building", locationBuilding, { locationBuilding = it })
-            FormTextField("Room / Area", roomArea, { roomArea = it })
-            FormTextField("Problem Description", description, { description = it }, singleLine = false)
+            FormTextField("Location / Building", locationBuilding, { locationBuilding = it }, required = true)
+            FormTextField("Room / Area", roomArea, { roomArea = it }, required = true)
+            FormTextField("Problem Description", description, { description = it }, singleLine = false, required = true)
             FormTextField("Preferred Schedule (optional)", preferredSchedule, { preferredSchedule = it })
-            FormTextField("Contact Person", contactPerson, { contactPerson = it })
-            FormTextField("Contact Number", contactNumber, { contactNumber = it })
+            FormTextField("Contact Person", contactPerson, { contactPerson = it }, required = true)
+            FormTextField("Contact Number", contactNumber, { contactNumber = it }, required = true)
             FormTextField("Photo Path (optional)", photoPath, { photoPath = it })
             FormTextField("Additional Remarks (optional)", additionalRemarks, { additionalRemarks = it }, singleLine = false)
 
