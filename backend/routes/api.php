@@ -71,5 +71,6 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'role:gesu,admin'])->prefix('reports')->group(function (): void {
         Route::get('/requests', [ReportController::class, 'requests']);
+        Route::get('/requests/export', [ReportController::class, 'export']);
     });
 });

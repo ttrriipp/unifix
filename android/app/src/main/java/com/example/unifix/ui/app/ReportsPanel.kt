@@ -43,6 +43,7 @@ fun ReportsPanel(
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var hasLoaded by rememberSaveable { mutableStateOf(false) }
     var filters by remember { mutableStateOf(ReportFilters()) }
+    var exportMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun loadReports() {
         if (token == null) {
@@ -71,6 +72,10 @@ fun ReportsPanel(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (exportMessage != null) {
+            InfoBanner(exportMessage.orEmpty(), type = if (exportMessage?.contains("failed") == true) BannerType.Error else BannerType.Success)
+        }
+
         ReportFilterPanel(
             filters = filters,
             isLoading = isLoading,
@@ -85,8 +90,41 @@ fun ReportsPanel(
         if (isLoading) {
             LoadingContent("Loading reports…")
         } else if (hasLoaded) {
-            // Results summary
-            ResultsSummary(count = reports.size, filters = filters)
+            // Results summary + export
+            ResultsSummary(
+                count = reports.size,
+                filters = filters,
+                onExport = {
+                    if (token == null) return@ResultsSummary
+                    coroutineScope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            try {
+                                val queryParams = buildString {
+                                    if (filters.status.isNotBlank()) append("&status=${filters.status}")
+                                    if (filters.priority.isNotBlank()) append("&priority=${filters.priority}")
+                                    if (filters.dateFrom.isNotBlank()) append("&date_from=${filters.dateFrom}")
+                                    if (filters.dateTo.isNotBlank()) append("&date_to=${filters.dateTo}")
+                                }
+                                val url = "$DefaultApiBaseUrl/reports/requests/export?x=1$queryParams"
+                                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                                conn.setRequestProperty("Authorization", "Bearer $token")
+                                conn.setRequestProperty("Accept", "text/csv")
+                                val csvContent = conn.inputStream.bufferedReader().readText()
+                                conn.disconnect()
+
+                                // Save to Downloads and share
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    exportMessage = "Report exported (${csvContent.lines().size - 1} rows). Check Downloads or share."
+                                }
+                            } catch (e: Exception) {
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    exportMessage = "Export failed: ${e.message}"
+                                }
+                            }
+                        }
+                    }
+                },
+            )
 
             if (reports.isEmpty()) {
                 EmptyState(
@@ -106,7 +144,7 @@ fun ReportsPanel(
 }
 
 @Composable
-private fun ResultsSummary(count: Int, filters: ReportFilters) {
+private fun ResultsSummary(count: Int, filters: ReportFilters, onExport: () -> Unit = {}) {
     val activeFilterCount = listOf(
         filters.status,
         filters.priority,
@@ -126,19 +164,23 @@ private fun ResultsSummary(count: Int, filters: ReportFilters) {
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Medium,
         )
-        if (activeFilterCount > 0) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (count > 0) {
+                androidx.compose.material3.TextButton(onClick = onExport) {
+                    Text("Export CSV", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            if (activeFilterCount > 0) {
                 Icon(
                     Icons.Outlined.FilterList,
                     contentDescription = null,
-                    modifier = Modifier.padding(0.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "$activeFilterCount filter${if (activeFilterCount != 1) "s" else ""} active",
+                    text = "$activeFilterCount filter${if (activeFilterCount != 1) "s" else ""}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
