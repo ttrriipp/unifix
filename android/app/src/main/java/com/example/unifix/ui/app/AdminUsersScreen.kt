@@ -327,19 +327,36 @@ private fun AdminUserForm(
 
         FormTextField("Contact Number", contactNumber, { contactNumber = it })
 
-        // Office selector
+        // Office selector (dropdown)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Office/Department *", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            var officeExpanded by rememberSaveable { mutableStateOf(false) }
+            val selectedOfficeName = offices.firstOrNull { it.id == selectedOfficeId }?.name ?: "Select office"
+            ExposedDropdownMenuBox(
+                expanded = officeExpanded,
+                onExpandedChange = { officeExpanded = it },
             ) {
-                offices.forEach { office ->
-                    FilterChip(
-                        selected = selectedOfficeId == office.id,
-                        onClick = { selectedOfficeId = office.id },
-                        label = { Text(office.name.take(20), style = MaterialTheme.typography.labelSmall) },
-                    )
+                OutlinedTextField(
+                    value = selectedOfficeName,
+                    onValueChange = {},
+                    modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true).fillMaxWidth(),
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = officeExpanded) },
+                    shape = MaterialTheme.shapes.medium,
+                )
+                ExposedDropdownMenu(
+                    expanded = officeExpanded,
+                    onDismissRequest = { officeExpanded = false },
+                ) {
+                    offices.forEach { office ->
+                        DropdownMenuItem(
+                            text = { Text(office.name) },
+                            onClick = {
+                                selectedOfficeId = office.id
+                                officeExpanded = false
+                            },
+                        )
+                    }
                 }
             }
         }
