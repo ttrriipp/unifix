@@ -3,6 +3,8 @@ package com.example.unifix.ui.app
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,7 +49,7 @@ internal fun ReportFilterPanel(
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -58,45 +62,45 @@ internal fun ReportFilterPanel(
                     fontWeight = FontWeight.SemiBold,
                 )
                 TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Collapse" else "Expand")
+                    Text(if (expanded) "Hide" else "Show")
                 }
             }
             AnimatedVisibility(visible = expanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Date From", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Date To", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    // Status filter chips
+                    FilterSection(label = "Status") {
+                        val statuses = listOf("" to "All", "submitted" to "Submitted", "received" to "Received", "assessed" to "Assessed", "scheduled" to "Scheduled", "in_progress" to "In Progress", "completed" to "Completed", "confirmed" to "Confirmed")
+                        FlowFilterChips(
+                            options = statuses,
+                            selected = filters.status,
+                            onSelected = { onFiltersChange(filters.copy(status = it)) },
+                        )
+                    }
+
+                    // Priority filter chips
+                    FilterSection(label = "Priority") {
+                        val priorities = listOf("" to "All", "emergency" to "Emergency", "high" to "High", "normal" to "Normal", "low" to "Low")
+                        FlowFilterChips(
+                            options = priorities,
+                            selected = filters.priority,
+                            onSelected = { onFiltersChange(filters.copy(priority = it)) },
+                        )
+                    }
+
+                    // Date range
+                    FilterSection(label = "Date Range") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                FormTextField("From (YYYY-MM-DD)", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                FormTextField("To (YYYY-MM-DD)", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
+                            }
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Status", filters.status, { onFiltersChange(filters.copy(status = it)) })
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Priority", filters.priority, { onFiltersChange(filters.copy(priority = it)) })
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Office ID", filters.officeId, { onFiltersChange(filters.copy(officeId = it)) })
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            FormTextField("Category ID", filters.categoryId, { onFiltersChange(filters.copy(categoryId = it)) })
-                        }
-                    }
-                    FormTextField("Personnel ID", filters.personnelId, { onFiltersChange(filters.copy(personnelId = it)) })
                 }
             }
             Button(
@@ -109,6 +113,44 @@ internal fun ReportFilterPanel(
             ) {
                 Text(if (isLoading) "Loading…" else "Apply Filters")
             }
+        }
+    }
+}
+
+@Composable
+private fun FilterSection(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+        )
+        content()
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlowFilterChips(
+    options: List<Pair<String, String>>,
+    selected: String,
+    onSelected: (String) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (value, label) ->
+            FilterChip(
+                selected = selected == value,
+                onClick = { onSelected(value) },
+                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            )
         }
     }
 }
