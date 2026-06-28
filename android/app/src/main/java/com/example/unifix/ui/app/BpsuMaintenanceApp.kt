@@ -558,6 +558,9 @@ private fun RoleScreenContent(
         AppScreen.AdminUsers -> AdminUsersScreen(
             session = session,
         )
+        AppScreen.AdminOffices -> AdminOfficesScreen(
+            session = session,
+        )
         AppScreen.TechnicianTasks,
         AppScreen.TechnicianTaskDetail -> TechnicianTaskFlow(
             screen = screen,
@@ -731,6 +734,7 @@ private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
         UserRole.ADMIN -> listOf(
             BottomNavItem(AppScreen.AdminReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment, isHome = true),
             BottomNavItem(AppScreen.AdminUsers, "Users", Icons.Outlined.Group, Icons.Filled.Group),
+            BottomNavItem(AppScreen.AdminOffices, "Offices", Icons.Outlined.Home, Icons.Filled.Home),
             BottomNavItem(AppScreen.AdminAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
     }
@@ -762,6 +766,7 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.TechnicianAccount -> "Account"
         AppScreen.AdminReports -> "Reports"
         AppScreen.AdminUsers -> "Users"
+        AppScreen.AdminOffices -> "Offices"
         AppScreen.AdminAccount -> "Account"
     }
 }

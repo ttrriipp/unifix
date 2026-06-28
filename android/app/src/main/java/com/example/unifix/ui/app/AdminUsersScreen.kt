@@ -75,6 +75,7 @@ fun AdminUsersScreen(
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedRoleFilter by rememberSaveable { mutableStateOf("") }
+    var selectedOfficeFilter by rememberSaveable { mutableStateOf("") }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editingUser by remember { mutableStateOf<AdminUser?>(null) }
     var formMessage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -169,6 +170,28 @@ fun AdminUsersScreen(
                 shape = MaterialTheme.shapes.medium,
             )
 
+            // Office filter
+            val officeNames = users.mapNotNull { it.office }.distinct().sorted()
+            if (officeNames.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = selectedOfficeFilter.isBlank(),
+                        onClick = { selectedOfficeFilter = "" },
+                        label = { Text("All Depts", style = MaterialTheme.typography.labelSmall) },
+                    )
+                    officeNames.forEach { office ->
+                        FilterChip(
+                            selected = selectedOfficeFilter == office,
+                            onClick = { selectedOfficeFilter = office },
+                            label = { Text(office.take(15), style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
+
             if (isLoading) {
                 LoadingContent("Loading users…")
             }
@@ -182,7 +205,8 @@ fun AdminUsersScreen(
                     user.username.contains(searchQuery, ignoreCase = true) ||
                     user.office.orEmpty().contains(searchQuery, ignoreCase = true)
                 val matchesRole = selectedRoleFilter.isBlank() || user.role == selectedRoleFilter
-                matchesSearch && matchesRole
+                val matchesOffice = selectedOfficeFilter.isBlank() || user.office == selectedOfficeFilter
+                matchesSearch && matchesRole && matchesOffice
             }
 
             if (!isLoading && users.isNotEmpty()) {
@@ -254,12 +278,30 @@ private fun AdminUserForm(
     var selectedRole by rememberSaveable { mutableStateOf(existingUser?.role.orEmpty()) }
     var selectedSpecialization by rememberSaveable { mutableStateOf(existingUser?.specialization.orEmpty()) }
     var selectedStatus by rememberSaveable { mutableStateOf(existingUser?.status ?: "active") }
+    var selectedOfficeId by rememberSaveable { mutableStateOf(existingUser?.officeId ?: 1L) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var offices by remember { mutableStateOf<List<AdminOffice>>(emptyList()) }
 
     val coroutineScope = rememberCoroutineScope()
     val roles = listOf("admin", "gesu", "personnel", "pic")
     val specializations = listOf("", "electrician", "plumber", "carpenter", "hvac_technician", "general_maintenance")
+
+    // Load offices for the dropdown
+    LaunchedEffect(token) {
+        if (token == null) return@LaunchedEffect
+        withContext(Dispatchers.IO) {
+            try {
+                val conn = java.net.URL("$DefaultApiBaseUrl/offices").openConnection() as java.net.HttpURLConnection
+                conn.setRequestProperty("Authorization", "Bearer $token")
+                conn.setRequestProperty("Accept", "application/json")
+                val response = conn.inputStream.bufferedReader().readText()
+                conn.disconnect()
+                val parsed = parseFormOfficesResponse(response)
+                withContext(Dispatchers.Main) { offices = parsed }
+            } catch (_: Exception) {}
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
@@ -284,6 +326,23 @@ private fun AdminUserForm(
         )
 
         FormTextField("Contact Number", contactNumber, { contactNumber = it })
+
+        // Office selector
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Office/Department *", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                offices.forEach { office ->
+                    FilterChip(
+                        selected = selectedOfficeId == office.id,
+                        onClick = { selectedOfficeId = office.id },
+                        label = { Text(office.name.take(20), style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+        }
 
         // Role selector
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -368,7 +427,7 @@ private fun AdminUserForm(
                                     if (password.isNotBlank()) append(""""password":"$password",""")
                                     append(""""contact_number":"${contactNumber.trim()}",""")
                                     append(""""role_id":${roleIdFromName(selectedRole)},""")
-                                    append(""""office_id":1,""")
+                                    append(""""office_id":$selectedOfficeId,""")
                                     if (selectedRole == "personnel" && selectedSpecialization.isNotBlank()) {
                                         append(""""specialization":"$selectedSpecialization",""")
                                     }
@@ -421,6 +480,23 @@ private fun roleDisplayLabel(role: String): String {
         "admin" -> "Admin"
         "personnel" -> "Personnel"
         else -> role.replaceFirstChar { it.titlecase() }
+    }
+}
+
+private fun parseFormOfficesResponse(json: String): List<AdminOffice> {
+    val dataBlock = json.substringAfter("\"data\"").substringAfter("[").substringBeforeLast("]")
+    if (dataBlock.isBlank()) return emptyList()
+    return dataBlock.split(Regex("\\},\\s*\\{")).map { raw ->
+        val item = if (!raw.startsWith("{")) "{$raw" else raw
+        val cleaned = if (!item.endsWith("}")) "$item}" else item
+        AdminOffice(
+            id = Regex(""""id"\s*:\s*(\d+)""").find(cleaned)?.groupValues?.get(1)?.toLong() ?: 0,
+            name = Regex(""""name"\s*:\s*"([^"]*)" """.trimEnd()).find(cleaned)?.groupValues?.get(1).orEmpty(),
+            building = null,
+            contactPerson = null,
+            contactNumber = null,
+            status = "active",
+        )
     }
 }
 
