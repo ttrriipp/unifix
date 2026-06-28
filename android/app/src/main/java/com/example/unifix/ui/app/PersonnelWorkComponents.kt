@@ -2,14 +2,15 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,30 +44,53 @@ internal fun PersonnelWorkPanel(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
                 text = "Work Update",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
-            Text(
-                text = "${task.requestNumber} / ${task.currentStatus.replaceFirstChar { it.titlecase() }}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    text = task.requestNumber,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium,
+                )
+                StatusChip(status = task.currentStatus)
+            }
+
+            // Start section
+            OutlinedTextField(
+                value = startRemarks,
+                onValueChange = { startRemarks = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Start Remarks") },
+                minLines = 2,
+                shape = MaterialTheme.shapes.medium,
             )
-            StartControls(
-                remarks = startRemarks,
-                onRemarksChange = { startRemarks = it },
+            OutlinedButton(
+                onClick = { onStart(startRemarks) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
                 enabled = !isSaving && task.currentStatus == "scheduled",
-                onStart = { onStart(startRemarks) },
-            )
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Text("Start Work")
+            }
+
+            // Work update inputs
             WorkUpdateInputs(
                 actionTaken = actionTaken,
                 onActionTakenChange = { actionTaken = it },
@@ -81,6 +105,7 @@ internal fun PersonnelWorkPanel(
                 materialRemarks = materialRemarks,
                 onMaterialRemarksChange = { materialRemarks = it },
             )
+
             Button(
                 onClick = {
                     onRecordUpdate(
@@ -91,51 +116,34 @@ internal fun PersonnelWorkPanel(
                         ),
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
                 enabled = !isSaving && task.currentStatus == "in_progress",
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = MaterialTheme.shapes.medium,
             ) {
                 Text("Record Work Update")
             }
+
+            // Completion
             OutlinedTextField(
                 value = completionRemarks,
                 onValueChange = { completionRemarks = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Completion Remarks") },
                 minLines = 2,
+                shape = MaterialTheme.shapes.medium,
             )
             Button(
                 onClick = { onComplete(completionRemarks) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 enabled = !isSaving && task.currentStatus == "in_progress" && hasRecordedAction,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = MaterialTheme.shapes.medium,
             ) {
-                Text("Mark Completed")
+                Text("Mark Completed", style = MaterialTheme.typography.labelLarge)
             }
         }
-    }
-}
-
-@Composable
-private fun StartControls(
-    remarks: String,
-    onRemarksChange: (String) -> Unit,
-    enabled: Boolean,
-    onStart: () -> Unit,
-) {
-    OutlinedTextField(
-        value = remarks,
-        onValueChange = onRemarksChange,
-        modifier = Modifier.fillMaxWidth(),
-        label = { Text("Start Remarks") },
-        minLines = 2,
-    )
-    Button(
-        onClick = onStart,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = enabled,
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary),
-    ) {
-        Text("Start Work")
     }
 }

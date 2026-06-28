@@ -4,16 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,28 +31,62 @@ internal fun ReportFilterPanel(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
+        shadowElevation = 1.dp,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FormTextField("Date From", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
-            FormTextField("Date To", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
-            FormTextField("Status", filters.status, { onFiltersChange(filters.copy(status = it)) })
-            FormTextField("Priority", filters.priority, { onFiltersChange(filters.copy(priority = it)) })
-            FormTextField("Office ID", filters.officeId, { onFiltersChange(filters.copy(officeId = it)) })
-            FormTextField("Category ID", filters.categoryId, { onFiltersChange(filters.copy(categoryId = it)) })
+            Text(
+                text = "Filters",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Date From", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Date To", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Status", filters.status, { onFiltersChange(filters.copy(status = it)) })
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Priority", filters.priority, { onFiltersChange(filters.copy(priority = it)) })
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Office ID", filters.officeId, { onFiltersChange(filters.copy(officeId = it)) })
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FormTextField("Category ID", filters.categoryId, { onFiltersChange(filters.copy(categoryId = it)) })
+                }
+            }
             FormTextField("Personnel ID", filters.personnelId, { onFiltersChange(filters.copy(personnelId = it)) })
             Button(
                 onClick = onApply,
                 enabled = !isLoading,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
-                Text(if (isLoading) "Loading..." else "Apply Filters")
+                Text(if (isLoading) "Loading…" else "Apply Filters")
             }
         }
     }
@@ -61,17 +96,18 @@ internal fun ReportFilterPanel(
 internal fun ReportRow(report: ReportItem) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = report.requestNumber,
@@ -79,11 +115,12 @@ internal fun ReportRow(report: ReportItem) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    text = report.status.replaceFirstChar { it.titlecase() },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (!report.priority.isNullOrBlank()) {
+                        PriorityBadge(priority = report.priority)
+                    }
+                    StatusChip(status = report.status)
+                }
             }
             Text(
                 text = report.description,
@@ -91,6 +128,7 @@ internal fun ReportRow(report: ReportItem) {
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ReportDetails(report)
         }
     }
@@ -98,30 +136,31 @@ internal fun ReportRow(report: ReportItem) {
 
 @Composable
 private fun ReportDetails(report: ReportItem) {
-    Text(
-        text = "${report.office.orEmpty()} / ${report.category.orEmpty()} / ${report.priority.orEmpty()}",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    Text(
-        text = "Personnel: ${report.assignedTo.orEmpty()}",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    if (report.actionTaken.isNotBlank()) {
-        Text("Action: ${report.actionTaken}", style = MaterialTheme.typography.bodySmall)
-    }
-    if (report.materials.isNotEmpty()) {
-        Text(
-            text = "Materials: ${report.materials.joinToString { "${it.materialName} ${it.quantity} ${it.unit}" }}",
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
-    if (report.feedback != null) {
-        Text(
-            text = "Feedback: ${report.feedback.rating ?: "-"} / ${report.feedback.remarks.orEmpty()}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!report.office.isNullOrBlank() || !report.category.isNullOrBlank()) {
+            Text(
+                text = listOfNotNull(report.office, report.category).joinToString(" • "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!report.assignedTo.isNullOrBlank()) {
+            DetailField(label = "Personnel", value = report.assignedTo)
+        }
+        if (report.actionTaken.isNotBlank()) {
+            DetailField(label = "Action Taken", value = report.actionTaken)
+        }
+        if (report.materials.isNotEmpty()) {
+            DetailField(
+                label = "Materials",
+                value = report.materials.joinToString(", ") { "${it.materialName} ${it.quantity} ${it.unit}" },
+            )
+        }
+        if (report.feedback != null) {
+            DetailField(
+                label = "Feedback",
+                value = "Rating: ${report.feedback.rating ?: "—"} • ${report.feedback.remarks.orEmpty()}",
+            )
+        }
     }
 }

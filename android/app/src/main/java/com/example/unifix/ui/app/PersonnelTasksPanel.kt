@@ -3,6 +3,8 @@ package com.example.unifix.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,19 +49,23 @@ fun PersonnelTasksPanel(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        GesuSectionHeader(
-            title = "Assigned Maintenance Tasks",
-            subtitle = "Review scheduled work assigned to your personnel account.",
+        SectionHeader(
+            title = "Assigned Tasks",
+            subtitle = "Review scheduled work assigned to your account.",
+            icon = Icons.Outlined.Build,
         )
 
         if (isLoading) {
-            StatusBand("Loading assigned tasks...")
+            InfoBanner("Loading assigned tasks…", type = BannerType.Info)
         }
 
         if (message != null) {
-            StatusBand(message.orEmpty(), isError = message?.startsWith("Unable") == true)
+            InfoBanner(
+                message.orEmpty(),
+                type = if (message?.startsWith("Unable") == true) BannerType.Error else BannerType.Success,
+            )
         }
 
         PersonnelTaskList(

@@ -2,17 +2,18 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -26,7 +27,11 @@ internal fun PersonnelTaskList(
     onSelect: (PersonnelTaskItem) -> Unit,
 ) {
     if (tasks.isEmpty()) {
-        StatusBand("No scheduled tasks are assigned to your account.")
+        EmptyState(
+            icon = Icons.Outlined.Inbox,
+            title = "No tasks assigned",
+            subtitle = "Scheduled tasks assigned to your account will appear here.",
+        )
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             tasks.forEach { task ->
@@ -44,19 +49,24 @@ internal fun PersonnelTaskList(
 private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSelect: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+            } else {
+                MaterialTheme.colorScheme.surface
+            },
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 0.dp else 1.dp),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = task.requestNumber,
@@ -64,11 +74,10 @@ private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSe
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    text = task.currentStatus.replaceFirstChar { it.titlecase() },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PriorityBadge(priority = task.priorityLevel.orEmpty())
+                    StatusChip(status = task.currentStatus)
+                }
             }
             Text(
                 text = task.description,
@@ -77,21 +86,16 @@ private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSe
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${task.office.orEmpty()} / ${task.locationBuilding} / ${task.roomArea}",
+                text = "${task.office.orEmpty()} • ${task.locationBuilding} • ${task.roomArea}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = "Schedule: ${task.scheduledAt.orEmpty()}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(
-                onClick = onSelect,
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 6.dp),
-            ) {
+            if (!task.scheduledAt.isNullOrBlank()) {
+                DetailField(label = "Scheduled", value = task.scheduledAt)
+            }
+            TextButton(onClick = onSelect) {
                 Text(if (isSelected) "Selected" else "Review Work")
             }
         }

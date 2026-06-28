@@ -1,15 +1,13 @@
 package com.example.unifix.ui.app
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,8 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.unifix.data.auth.AuthSession
 import com.example.unifix.data.request.CategoryOption
@@ -77,14 +73,14 @@ fun PicRequestPanel(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (isLoading) {
-            StatusBand("Loading offices and categories...")
+            InfoBanner("Loading offices and categories…", type = BannerType.Info)
         }
 
         if (loadError != null) {
-            StatusBand(loadError.orEmpty(), isError = true)
+            InfoBanner(loadError.orEmpty(), type = BannerType.Error)
         }
 
         when (screen) {
@@ -92,6 +88,7 @@ fun PicRequestPanel(
                 SectionHeader(
                     title = "New Request",
                     subtitle = "Create an official maintenance request for your office.",
+                    icon = Icons.Outlined.AddCircleOutline,
                 )
                 val availableMasterData = masterData
                 if (availableMasterData != null) {
@@ -135,10 +132,11 @@ fun PicRequestPanel(
                 SectionHeader(
                     title = "My Requests",
                     subtitle = "Review submitted requests and open details.",
+                    icon = Icons.AutoMirrored.Outlined.ListAlt,
                 )
                 RequesterRequestList(
                     requests = recentRequests,
-                    emptyMessage = "No requests are available yet.",
+                    emptyMessage = "No requests available yet.",
                     actionLabel = "View Details",
                     selectedRequestId = selectedDetailRequestId,
                     onSelect = { request ->
@@ -149,12 +147,8 @@ fun PicRequestPanel(
             }
 
             AppScreen.RequesterRequestDetail -> {
-                SectionHeader(
-                    title = "Request Detail",
-                    subtitle = "Review request status, location, and contact information.",
-                )
                 if (selectedDetailRequest == null) {
-                    StatusBand("Select a request from My Requests to view details.")
+                    InfoBanner("Select a request from My Requests to view details.", type = BannerType.Info)
                 } else {
                     RequestDetailPanel(
                         request = selectedDetailRequest,
@@ -168,8 +162,9 @@ fun PicRequestPanel(
 
             AppScreen.RequesterFeedback -> {
                 SectionHeader(
-                    title = "Feedback / Confirmation",
-                    subtitle = "Confirm completed work or reopen it with remarks.",
+                    title = "Feedback",
+                    subtitle = "Confirm completed work or reopen requests with remarks.",
+                    icon = Icons.Outlined.RateReview,
                 )
                 RequesterRequestList(
                     requests = recentRequests.filter { it.currentStatus == "completed" },
@@ -236,7 +231,11 @@ private fun RequesterRequestList(
     onSelect: (MaintenanceRequestSummary) -> Unit,
 ) {
     if (requests.isEmpty()) {
-        StatusBand(emptyMessage)
+        EmptyState(
+            icon = Icons.Outlined.Inbox,
+            title = "Nothing here yet",
+            subtitle = emptyMessage,
+        )
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             requests.forEach { request ->
@@ -247,31 +246,6 @@ private fun RequesterRequestList(
                     onSelect = { onSelect(request) },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun SectionHeader(title: String, subtitle: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimary,
-            )
         }
     }
 }

@@ -1,5 +1,8 @@
 package com.example.unifix.ui.app
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,20 +16,48 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Assignment
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.RateReview
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,159 +98,141 @@ fun BpsuMaintenanceApp(
     var isSigningIn by rememberSaveable { mutableStateOf(false) }
     var signInError by rememberSaveable { mutableStateOf<String?>(null) }
 
+    val dashboardRole = session?.user?.role ?: previewRole
+
+    if (dashboardRole == null) {
+        LoginScreen(
+            isSigningIn = isSigningIn,
+            signInError = signInError,
+            onLogin = { login, password ->
+                isSigningIn = true
+                signInError = null
+                coroutineScope.launch {
+                    authApiClient.login(LoginRequest(login = login, password = password))
+                        .onSuccess {
+                            session = it
+                            previewRole = null
+                        }
+                        .onFailure {
+                            signInError = it.message ?: "Unable to sign in."
+                        }
+                    isSigningIn = false
+                }
+            },
+            onPreviewRole = { previewRole = it },
+            modifier = modifier,
+        )
+    } else {
+        DashboardScreen(
+            role = dashboardRole,
+            session = session,
+            maintenanceRequestApiClient = maintenanceRequestApiClient,
+            onSignOut = {
+                session = null
+                previewRole = null
+                signInError = null
+            },
+            modifier = modifier,
+        )
+    }
+}
+
+// ─── Login Screen ────────────────────────────────────────────────────────────
+
+@Composable
+private fun LoginScreen(
+    isSigningIn: Boolean,
+    signInError: String?,
+    onLogin: (String, String) -> Unit,
+    onPreviewRole: (UserRole) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-        Surface(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background,
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            val dashboardRole = session?.user?.role ?: previewRole
-
-            if (dashboardRole == null) {
-                LoginShell(
-                    isSigningIn = isSigningIn,
-                    signInError = signInError,
-                    onLogin = { login, password ->
-                        isSigningIn = true
-                        signInError = null
-
-                        coroutineScope.launch {
-                            val result = authApiClient.login(LoginRequest(login = login, password = password))
-
-                            result
-                                .onSuccess {
-                                    session = it
-                                    previewRole = null
-                                }
-                                .onFailure {
-                                    signInError = it.message ?: "Unable to sign in."
-                                }
-
-                            isSigningIn = false
-                        }
-                    },
-                    onPreviewRole = { previewRole = it },
-                )
-            } else {
-                var currentScreen by rememberSaveable(dashboardRole) { mutableStateOf(roleHomeScreen(dashboardRole)) }
-
-                DashboardShell(
-                    role = dashboardRole,
-                    currentScreen = currentScreen,
-                    session = session,
-                    maintenanceRequestApiClient = maintenanceRequestApiClient,
-                    onNavigate = { currentScreen = it },
-                    onBack = { parentScreen(currentScreen)?.let { currentScreen = it } },
-                    onSignOut = {
-                        session = null
-                        previewRole = null
-                        signInError = null
-                    },
-                )
-            }
+            Spacer(Modifier.height(16.dp))
+            LoginHeader()
+            LoginForm(
+                isSigningIn = isSigningIn,
+                signInError = signInError,
+                onLogin = onLogin,
+            )
+            RolePreviewSection(onPreviewRole = onPreviewRole)
+            ApiEndpointFooter()
         }
     }
 }
 
 @Composable
-private fun LoginShell(
-    isSigningIn: Boolean,
-    signInError: String?,
-    onLogin: (String, String) -> Unit,
-    onPreviewRole: (UserRole) -> Unit,
-) {
+private fun LoginHeader() {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        AppHeader()
-        LoginCard(
-            isSigningIn = isSigningIn,
-            signInError = signInError,
-            onLogin = onLogin,
-            onPreviewRole = onPreviewRole,
-        )
-        ApiEndpointNote()
-    }
-}
-
-@Composable
-private fun AppHeader() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Image(
             painter = painterResource(id = R.drawable.bpsu_logo),
             contentDescription = "Bataan Peninsula State University seal",
-            modifier = Modifier.size(72.dp),
+            modifier = Modifier.size(80.dp),
             contentScale = ContentScale.Fit,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = "BPSU Main Campus",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = "Maintenance Reporting System",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "Android MVP for authorized maintenance requests",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = "BPSU Main Campus",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = "Maintenance Reporting",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = "Sign in to submit and track maintenance requests",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 @Composable
-private fun LoginCard(
+private fun LoginForm(
     isSigningIn: Boolean,
     signInError: String?,
     onLogin: (String, String) -> Unit,
-    onPreviewRole: (UserRole) -> Unit,
 ) {
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     val canSignIn = login.isNotBlank() && password.isNotBlank() && !isSigningIn
 
-    Card(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
                 text = "Sign in",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(
-                text = "Use your registered username, employee ID, or BPSU email.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             OutlinedTextField(
                 value = login,
                 onValueChange = { login = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Username / Employee ID / Email") },
+                label = { Text("Username, Employee ID, or Email") },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
             )
             OutlinedTextField(
                 value = password,
@@ -227,186 +241,248 @@ private fun LoginCard(
                 label = { Text("Password") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                shape = MaterialTheme.shapes.medium,
             )
-            if (signInError != null) {
-                Text(
-                    text = signInError,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+            AnimatedVisibility(visible = signInError != null) {
+                if (signInError != null) {
+                    InfoBanner(message = signInError, type = BannerType.Error)
+                }
             }
             Button(
                 onClick = { onLogin(login.trim(), password) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 enabled = canSignIn,
-                contentPadding = PaddingValues(vertical = 12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                shape = MaterialTheme.shapes.medium,
             ) {
-                Text(if (isSigningIn) "Signing in..." else "Sign in")
+                Text(
+                    text = if (isSigningIn) "Signing in…" else "Sign in",
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
-            RolePreviewActions(onPreviewRole = onPreviewRole)
         }
     }
 }
 
 @Composable
-private fun RolePreviewActions(onPreviewRole: (UserRole) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+private fun RolePreviewSection(onPreviewRole: (UserRole) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         Text(
-            text = "Preview role dashboards",
-            style = MaterialTheme.typography.labelLarge,
+            text = "Preview dashboards",
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        RolePreviewButton(roleDashboardTitle(UserRole.PIC), UserRole.PIC, onPreviewRole, Modifier.fillMaxWidth())
-        RolePreviewButton(roleDashboardTitle(UserRole.GESU), UserRole.GESU, onPreviewRole, Modifier.fillMaxWidth())
-        RolePreviewButton(roleDashboardTitle(UserRole.PERSONNEL), UserRole.PERSONNEL, onPreviewRole, Modifier.fillMaxWidth())
-        RolePreviewButton(roleDashboardTitle(UserRole.ADMIN), UserRole.ADMIN, onPreviewRole, Modifier.fillMaxWidth())
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                UserRole.PIC to "Requester",
+                UserRole.GESU to "Coordinator",
+            ).forEach { (role, label) ->
+                FilledTonalButton(
+                    onClick = { onPreviewRole(role) },
+                    modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(vertical = 10.dp),
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                UserRole.PERSONNEL to "Technician",
+                UserRole.ADMIN to "Admin",
+            ).forEach { (role, label) ->
+                FilledTonalButton(
+                    onClick = { onPreviewRole(role) },
+                    modifier = Modifier.weight(1f),
+                    shape = MaterialTheme.shapes.medium,
+                    contentPadding = PaddingValues(vertical = 10.dp),
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun RolePreviewButton(
-    label: String,
-    role: UserRole,
-    onPreviewRole: (UserRole) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TextButton(
-        onClick = { onPreviewRole(role) },
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+private fun ApiEndpointFooter() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
-        Text(
-            text = label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun ApiEndpointNote() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(14.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(
-                text = "API endpoint",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
+                text = "API Endpoint",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = DefaultApiBaseUrl,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
+// ─── Dashboard Screen ────────────────────────────────────────────────────────
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DashboardShell(
+private fun DashboardScreen(
     role: UserRole,
-    currentScreen: AppScreen,
     session: AuthSession?,
     maintenanceRequestApiClient: MaintenanceRequestApiClient,
-    onNavigate: (AppScreen) -> Unit,
-    onBack: () -> Unit,
     onSignOut: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        AppHeader()
-        RoleScreenHeader(
-            role = role,
-            screen = currentScreen,
-            session = session,
-            onBack = onBack,
-            onSignOut = onSignOut,
-        )
-        RoleScreenContent(
-            role = role,
-            screen = currentScreen,
-            session = session,
-            maintenanceRequestApiClient = maintenanceRequestApiClient,
-            onNavigate = onNavigate,
-        )
+    var currentScreen by rememberSaveable(role) { mutableStateOf(roleHomeScreen(role)) }
+    val navItems = bottomNavItems(role)
+    val showBottomNav = navItems.size > 1
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = screenTitle(currentScreen),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                },
+                navigationIcon = {
+                    if (parentScreen(currentScreen) != null) {
+                        IconButton(onClick = { parentScreen(currentScreen)?.let { currentScreen = it } }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    } else {
+                        Image(
+                            painter = painterResource(id = R.drawable.bpsu_logo),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                                .size(32.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onSignOut) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Sign out")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ),
+            )
+        },
+        bottomBar = {
+            if (showBottomNav) {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                ) {
+                    navItems.forEach { item ->
+                        val isSelected = currentScreen == item.screen ||
+                            (parentScreen(currentScreen) == item.screen && item.isHome)
+                        NavigationBarItem(
+                            selected = isSelected,
+                            onClick = { currentScreen = item.screen },
+                            icon = {
+                                Icon(
+                                    imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                    contentDescription = item.label,
+                                )
+                            },
+                            label = { Text(item.label, style = MaterialTheme.typography.labelSmall) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Welcome card on home screens
+            if (isHomeScreen(currentScreen)) {
+                WelcomeCard(role = role, session = session)
+            }
+
+            RoleScreenContent(
+                role = role,
+                screen = currentScreen,
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+                onNavigate = { currentScreen = it },
+            )
+        }
     }
 }
 
 @Composable
-private fun RoleScreenHeader(
-    role: UserRole,
-    screen: AppScreen,
-    session: AuthSession?,
-    onBack: () -> Unit,
-    onSignOut: () -> Unit,
-) {
-    Card(
+private fun WelcomeCard(role: UserRole, session: AuthSession?) {
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(40.dp),
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        text = screenTitle(screen),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        Icons.Filled.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(22.dp),
                     )
-                    Text(
-                        text = roleDashboardTitle(role),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                if (parentScreen(screen) != null) {
-                    TextButton(onClick = onBack) {
-                        Text("Back")
-                    }
                 }
             }
-            Text(
-                text = roleDashboardSubtitle(role),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (session != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Signed in as ${session.user.name}",
+                    text = session?.user?.name ?: "Preview Mode",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = roleDashboardTitle(role),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            Button(
-                onClick = onSignOut,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-            ) {
-                Text("Sign out")
             }
         }
     }
@@ -421,10 +497,7 @@ private fun RoleScreenContent(
     onNavigate: (AppScreen) -> Unit,
 ) {
     when (screen) {
-        AppScreen.RequesterHome,
-        AppScreen.CoordinatorHome,
-        AppScreen.TechnicianHome,
-        AppScreen.AdminHome -> RoleHomeActions(role = role, onNavigate = onNavigate)
+        AppScreen.RequesterHome -> RequesterHomeContent(onNavigate = onNavigate)
         AppScreen.RequesterNewRequest,
         AppScreen.RequesterRequests,
         AppScreen.RequesterRequestDetail,
@@ -434,6 +507,7 @@ private fun RoleScreenContent(
             maintenanceRequestApiClient = maintenanceRequestApiClient,
             onNavigate = onNavigate,
         )
+        AppScreen.CoordinatorHome -> CoordinatorHomeContent(onNavigate = onNavigate)
         AppScreen.CoordinatorQueue -> GesuQueuePanel(
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
@@ -443,79 +517,191 @@ private fun RoleScreenContent(
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
         )
+        AppScreen.TechnicianHome -> TechnicianHomeContent(onNavigate = onNavigate)
         AppScreen.TechnicianTasks -> PersonnelTasksPanel(
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
+        )
+        AppScreen.AdminHome -> AdminHomeContent(onNavigate = onNavigate)
+    }
+}
+
+// ─── Role Home Content ───────────────────────────────────────────────────────
+
+@Composable
+private fun RequesterHomeContent(onNavigate: (AppScreen) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeActionCard(
+            icon = Icons.Filled.Add,
+            title = "New Request",
+            subtitle = "Submit a new maintenance request for your office",
+            onClick = { onNavigate(AppScreen.RequesterNewRequest) },
+        )
+        HomeActionCard(
+            icon = Icons.AutoMirrored.Filled.ListAlt,
+            title = "My Requests",
+            subtitle = "View and track your submitted requests",
+            onClick = { onNavigate(AppScreen.RequesterRequests) },
+        )
+        HomeActionCard(
+            icon = Icons.Filled.RateReview,
+            title = "Feedback",
+            subtitle = "Confirm completed work or reopen requests",
+            onClick = { onNavigate(AppScreen.RequesterFeedback) },
         )
     }
 }
 
 @Composable
-private fun RoleHomeActions(role: UserRole, onNavigate: (AppScreen) -> Unit) {
-    Card(
+private fun CoordinatorHomeContent(onNavigate: (AppScreen) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeActionCard(
+            icon = Icons.AutoMirrored.Filled.Assignment,
+            title = "Request Queue",
+            subtitle = "Review, assess, and schedule maintenance requests",
+            onClick = { onNavigate(AppScreen.CoordinatorQueue) },
+        )
+        HomeActionCard(
+            icon = Icons.Filled.Assessment,
+            title = "Reports",
+            subtitle = "Filter and review maintenance request history",
+            onClick = { onNavigate(AppScreen.CoordinatorReports) },
+        )
+    }
+}
+
+@Composable
+private fun TechnicianHomeContent(onNavigate: (AppScreen) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeActionCard(
+            icon = Icons.Filled.Build,
+            title = "Assigned Tasks",
+            subtitle = "View tasks assigned to you and record work updates",
+            onClick = { onNavigate(AppScreen.TechnicianTasks) },
+        )
+    }
+}
+
+@Composable
+private fun AdminHomeContent(onNavigate: (AppScreen) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        HomeActionCard(
+            icon = Icons.Filled.Assessment,
+            title = "Reports",
+            subtitle = "Review system-wide maintenance reports and analytics",
+            onClick = { onNavigate(AppScreen.AdminReports) },
+        )
+    }
+}
+
+@Composable
+private fun HomeActionCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                text = "Home",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            roleActions(role).forEach { action ->
-                Button(
-                    onClick = { onNavigate(action.screen) },
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                ) {
-                    Text(action.label)
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.size(44.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
 
-private data class RoleAction(val label: String, val screen: AppScreen)
+// ─── Bottom Navigation ───────────────────────────────────────────────────────
 
-private fun roleActions(role: UserRole): List<RoleAction> {
+private data class BottomNavItem(
+    val screen: AppScreen,
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+    val isHome: Boolean = false,
+)
+
+private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
     return when (role) {
         UserRole.PIC -> listOf(
-            RoleAction("New Request", AppScreen.RequesterNewRequest),
-            RoleAction("My Requests", AppScreen.RequesterRequests),
-            RoleAction("Feedback / Confirm Completion", AppScreen.RequesterFeedback),
+            BottomNavItem(AppScreen.RequesterHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
+            BottomNavItem(AppScreen.RequesterNewRequest, "New", Icons.Outlined.Add, Icons.Filled.Add),
+            BottomNavItem(AppScreen.RequesterRequests, "Requests", Icons.AutoMirrored.Outlined.ListAlt, Icons.AutoMirrored.Filled.ListAlt),
+            BottomNavItem(AppScreen.RequesterFeedback, "Feedback", Icons.Outlined.RateReview, Icons.Filled.RateReview),
         )
         UserRole.GESU -> listOf(
-            RoleAction("Request Queue", AppScreen.CoordinatorQueue),
-            RoleAction("Reports", AppScreen.CoordinatorReports),
+            BottomNavItem(AppScreen.CoordinatorHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
+            BottomNavItem(AppScreen.CoordinatorQueue, "Queue", Icons.AutoMirrored.Outlined.Assignment, Icons.AutoMirrored.Filled.Assignment),
+            BottomNavItem(AppScreen.CoordinatorReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment),
         )
         UserRole.PERSONNEL -> listOf(
-            RoleAction("Assigned Tasks", AppScreen.TechnicianTasks),
+            BottomNavItem(AppScreen.TechnicianHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
+            BottomNavItem(AppScreen.TechnicianTasks, "Tasks", Icons.Outlined.Build, Icons.Filled.Build),
         )
         UserRole.ADMIN -> listOf(
-            RoleAction("Reports", AppScreen.AdminReports),
+            BottomNavItem(AppScreen.AdminHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
+            BottomNavItem(AppScreen.AdminReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment),
         )
     }
 }
 
+private fun isHomeScreen(screen: AppScreen): Boolean {
+    return screen in listOf(
+        AppScreen.RequesterHome,
+        AppScreen.CoordinatorHome,
+        AppScreen.TechnicianHome,
+        AppScreen.AdminHome,
+    )
+}
+
 private fun screenTitle(screen: AppScreen): String {
     return when (screen) {
-        AppScreen.RequesterHome -> "Requester Home"
+        AppScreen.RequesterHome -> "Home"
         AppScreen.RequesterNewRequest -> "New Request"
         AppScreen.RequesterRequests -> "My Requests"
         AppScreen.RequesterRequestDetail -> "Request Detail"
         AppScreen.RequesterFeedback -> "Feedback"
-        AppScreen.CoordinatorHome -> "Coordinator Home"
+        AppScreen.CoordinatorHome -> "Home"
         AppScreen.CoordinatorQueue -> "Request Queue"
         AppScreen.CoordinatorReports -> "Reports"
-        AppScreen.TechnicianHome -> "Technician Home"
-        AppScreen.TechnicianTasks -> "Assigned Tasks"
-        AppScreen.AdminHome -> "Admin Home"
+        AppScreen.TechnicianHome -> "Home"
+        AppScreen.TechnicianTasks -> "My Tasks"
+        AppScreen.AdminHome -> "Home"
         AppScreen.AdminReports -> "Reports"
     }
 }

@@ -2,12 +2,10 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -20,9 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.unifix.data.request.MaintenanceRequestDraft
@@ -53,14 +51,15 @@ internal fun RequestForm(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
+        shadowElevation = 1.dp,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            // Office dropdown
             ExposedDropdownMenuBox(
                 expanded = officeExpanded,
                 onExpandedChange = { officeExpanded = it },
@@ -74,6 +73,7 @@ internal fun RequestForm(
                     readOnly = true,
                     label = { Text("Office / College") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = officeExpanded) },
+                    shape = MaterialTheme.shapes.medium,
                 )
                 ExposedDropdownMenu(
                     expanded = officeExpanded,
@@ -92,6 +92,7 @@ internal fun RequestForm(
                 }
             }
 
+            // Category dropdown
             ExposedDropdownMenuBox(
                 expanded = categoryExpanded,
                 onExpandedChange = { categoryExpanded = it },
@@ -105,6 +106,7 @@ internal fun RequestForm(
                     readOnly = true,
                     label = { Text("Maintenance Category") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = categoryExpanded) },
+                    shape = MaterialTheme.shapes.medium,
                 )
                 ExposedDropdownMenu(
                     expanded = categoryExpanded,
@@ -133,15 +135,14 @@ internal fun RequestForm(
             FormTextField("Additional Remarks (optional)", additionalRemarks, { additionalRemarks = it }, singleLine = false)
 
             if (formMessage != null) {
-                Text(
-                    text = formMessage,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (formMessage.contains("submitted", ignoreCase = true) ||
+                InfoBanner(
+                    message = formMessage,
+                    type = if (formMessage.contains("submitted", ignoreCase = true) ||
                         formMessage.contains("preview", ignoreCase = true)
                     ) {
-                        MaterialTheme.colorScheme.primary
+                        BannerType.Success
                     } else {
-                        MaterialTheme.colorScheme.error
+                        BannerType.Error
                     },
                 )
             }
@@ -164,12 +165,16 @@ internal fun RequestForm(
                         ),
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 enabled = !isSubmitting,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                contentPadding = PaddingValues(vertical = 12.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
-                Text(if (isSubmitting) "Submitting..." else "Submit Request")
+                Text(
+                    text = if (isSubmitting) "Submitting…" else "Submit Request",
+                    style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
     }

@@ -3,6 +3,9 @@ package com.example.unifix.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +37,7 @@ fun ReportsPanel(
 
     fun loadReports() {
         if (token == null) {
-            message = "Preview mode: reports use sample completed data."
+            message = "Preview mode: reports use sample data."
             return
         }
 
@@ -57,11 +60,12 @@ fun ReportsPanel(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        GesuSectionHeader(
+        SectionHeader(
             title = "Maintenance Reports",
             subtitle = "Filter request history for review, planning, and accountability.",
+            icon = Icons.Outlined.Assessment,
         )
 
         ReportFilterPanel(
@@ -72,11 +76,20 @@ fun ReportsPanel(
         )
 
         if (message != null) {
-            StatusBand(message.orEmpty(), isError = message?.startsWith("Unable") == true)
+            InfoBanner(
+                message = message.orEmpty(),
+                type = if (message?.startsWith("Unable") == true) BannerType.Error
+                else if (message?.startsWith("Loaded") == true) BannerType.Success
+                else BannerType.Info,
+            )
         }
 
-        if (reports.isEmpty()) {
-            StatusBand("No report rows match the selected filters.")
+        if (reports.isEmpty() && !isLoading) {
+            EmptyState(
+                icon = Icons.Outlined.SearchOff,
+                title = "No results",
+                subtitle = "No report rows match the selected filters.",
+            )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 reports.forEach { report ->

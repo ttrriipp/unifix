@@ -3,6 +3,8 @@ package com.example.unifix.ui.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,19 +56,23 @@ fun GesuQueuePanel(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        GesuSectionHeader(
-            title = "GESU Request Queue",
-            subtitle = "Review submitted requests, receive them, and record assessment priority.",
+        SectionHeader(
+            title = "Request Queue",
+            subtitle = "Review submitted requests, assess priority, and schedule work.",
+            icon = Icons.AutoMirrored.Outlined.Assignment,
         )
 
         if (isLoading) {
-            StatusBand("Loading request queue...")
+            InfoBanner("Loading request queue…", type = BannerType.Info)
         }
 
         if (actionMessage != null) {
-            StatusBand(actionMessage.orEmpty(), isError = actionMessage?.startsWith("Unable") == true)
+            InfoBanner(
+                actionMessage.orEmpty(),
+                type = if (actionMessage?.startsWith("Unable") == true) BannerType.Error else BannerType.Success,
+            )
         }
 
         GesuQueueList(

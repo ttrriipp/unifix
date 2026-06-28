@@ -2,19 +2,18 @@ package com.example.unifix.ui.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,16 +40,16 @@ internal fun SchedulePanel(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
-                text = "Schedule and Assignment",
+                text = "Schedule & Assignment",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -71,6 +70,7 @@ internal fun SchedulePanel(
                 label = { Text("Schedule Date/Time") },
                 placeholder = { Text("2026-06-28 09:30:00") },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
             )
             OutlinedTextField(
                 value = remarks,
@@ -78,6 +78,7 @@ internal fun SchedulePanel(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Schedule Remarks") },
                 minLines = 2,
+                shape = MaterialTheme.shapes.medium,
             )
             Button(
                 onClick = {
@@ -89,12 +90,13 @@ internal fun SchedulePanel(
                         ),
                     )
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
                 enabled = !isSaving && item.currentStatus == "assessed",
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                contentPadding = PaddingValues(vertical = 12.dp),
+                shape = MaterialTheme.shapes.medium,
             ) {
-                Text("Schedule Request")
+                Text("Schedule Request", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -111,39 +113,41 @@ private fun PersonnelSelector(
             text = "Assigned Personnel",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
         )
         if (personnelOptions.isEmpty()) {
-            StatusBand("No active maintenance personnel available.")
+            InfoBanner("No active maintenance personnel available.", type = BannerType.Warning)
         } else {
-            personnelOptions.forEach { option ->
-                TextButton(
-                    onClick = { onSelect(option) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.textButtonColors(
-                        containerColor = if (selectedPersonnelId == option.id) {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.surface
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                personnelOptions.forEach { option ->
+                    FilterChip(
+                        selected = selectedPersonnelId == option.id,
+                        onClick = { onSelect(option) },
+                        label = {
+                            Column {
+                                Text(
+                                    text = option.name,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (!option.contactNumber.isNullOrBlank()) {
+                                    Text(
+                                        text = option.contactNumber,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         },
-                    ),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = option.name,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = option.contactNumber.orEmpty(),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    )
                 }
             }
         }
@@ -152,8 +156,8 @@ private fun PersonnelSelector(
 
 private fun assignmentSummary(item: GesuQueueItem): String {
     return if (item.assignedToName == null) {
-        "${item.requestNumber} / ${item.currentStatus.replaceFirstChar { it.titlecase() }}"
+        "${item.requestNumber} • ${item.currentStatus.replaceFirstChar { it.titlecase() }}"
     } else {
-        "${item.requestNumber} / ${item.assignedToName} / ${item.scheduledAt.orEmpty()}"
+        "${item.requestNumber} • ${item.assignedToName} • ${item.scheduledAt.orEmpty()}"
     }
 }
