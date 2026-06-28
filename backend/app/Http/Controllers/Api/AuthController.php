@@ -74,6 +74,7 @@ class AuthController extends Controller
             'username' => $user->username,
             'role' => $user->role?->name,
             'office' => $user->office?->name,
+            'specialization' => $user->specialization,
             'status' => $user->status,
         ];
     }

@@ -75,6 +75,7 @@ data class PersonnelOption(
     val name: String,
     val office: String?,
     val contactNumber: String?,
+    val specialization: String? = null,
 )
 
 data class GesuScheduleDraft(
@@ -331,6 +332,7 @@ fun parsePersonnelOptionsResponse(json: String): Result<List<PersonnelOption>> =
             name = requiredJsonString(item, "name"),
             office = optionalJsonString(item, "office"),
             contactNumber = optionalJsonString(item, "contact_number"),
+            specialization = optionalJsonString(item, "specialization"),
         )
     }
 }

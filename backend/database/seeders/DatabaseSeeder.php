@@ -120,6 +120,7 @@ class DatabaseSeeder extends Seeder
                 'role_id' => $roleIds['personnel'],
                 'office_id' => $officeIds['General Services Unit'],
                 'contact_number' => '09175552001',
+                'specialization' => 'electrician',
             ],
             // Maintenance Personnel - Plumber
             [
@@ -130,6 +131,7 @@ class DatabaseSeeder extends Seeder
                 'role_id' => $roleIds['personnel'],
                 'office_id' => $officeIds['General Services Unit'],
                 'contact_number' => '09175552002',
+                'specialization' => 'plumber',
             ],
             // Maintenance Personnel - Carpenter
             [
@@ -140,6 +142,7 @@ class DatabaseSeeder extends Seeder
                 'role_id' => $roleIds['personnel'],
                 'office_id' => $officeIds['General Services Unit'],
                 'contact_number' => '09175552003',
+                'specialization' => 'carpenter',
             ],
             // PIC - CEA
             [

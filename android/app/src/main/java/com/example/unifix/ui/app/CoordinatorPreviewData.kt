@@ -66,9 +66,17 @@ internal fun previewPersonnelOptions(): List<PersonnelOption> {
     return listOf(
         PersonnelOption(
             id = 7,
-            name = "Maintenance Personnel",
+            name = "Juan C. Dela Cruz",
             office = "General Services Unit",
-            contactNumber = "09175556666",
+            contactNumber = "09175552001",
+            specialization = "electrician",
+        ),
+        PersonnelOption(
+            id = 8,
+            name = "Pedro M. Bautista",
+            office = "General Services Unit",
+            contactNumber = "09175552002",
+            specialization = "plumber",
         ),
     )
 }

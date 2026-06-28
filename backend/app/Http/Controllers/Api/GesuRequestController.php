@@ -54,6 +54,7 @@ class GesuRequestController extends Controller
                 'name' => $user->name,
                 'office' => $user->office?->name,
                 'contact_number' => $user->contact_number,
+                'specialization' => $user->specialization,
             ]),
         ]);
     }

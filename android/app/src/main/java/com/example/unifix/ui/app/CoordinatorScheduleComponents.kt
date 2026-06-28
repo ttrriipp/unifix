@@ -260,13 +260,14 @@ private fun PersonnelSelector(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                if (!option.contactNumber.isNullOrBlank()) {
-                                    Text(
-                                        text = option.contactNumber,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                Text(
+                                    text = listOfNotNull(
+                                        option.specialization?.replaceFirstChar { it.titlecase() },
+                                        option.contactNumber,
+                                    ).joinToString(" • "),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         },
                         colors = FilterChipDefaults.filterChipColors(
