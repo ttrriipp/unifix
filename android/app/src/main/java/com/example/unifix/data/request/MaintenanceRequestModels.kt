@@ -43,6 +43,7 @@ data class MaintenanceRequestSummary(
     val currentStatus: String,
     val contactPerson: String,
     val contactNumber: String,
+    val photoPath: String? = null,
     val completionDate: String? = null,
 )
 
@@ -408,6 +409,7 @@ private fun parsePicRequestItem(json: String): MaintenanceRequestSummary {
         currentStatus = requiredJsonString(json, "current_status"),
         contactPerson = requiredJsonString(json, "contact_person"),
         contactNumber = requiredJsonString(json, "contact_number"),
+        photoPath = optionalJsonString(json, "photo_path"),
         completionDate = optionalJsonString(json, "completion_date"),
     )
 }

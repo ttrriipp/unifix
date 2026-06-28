@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -186,6 +188,27 @@ internal fun RequestDetailPanel(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
+
+                // Photo
+                if (!request.photoPath.isNullOrBlank()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Attached Photo",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        coil.compose.AsyncImage(
+                            model = buildPhotoUrl(request.photoPath),
+                            contentDescription = "Request photo",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(MaterialTheme.shapes.medium),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                }
             }
         }
 
@@ -234,4 +257,11 @@ private fun DetailRow(
             )
         }
     }
+}
+
+private fun buildPhotoUrl(photoPath: String): String {
+    // The backend stores paths like "requests/photo.jpg"
+    // We need the full URL: base_url without /api/v1 + /storage/ + path
+    val baseUrl = DefaultApiBaseUrl.removeSuffix("/api/v1").removeSuffix("/api")
+    return "$baseUrl/storage/$photoPath"
 }
