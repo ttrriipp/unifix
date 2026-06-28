@@ -522,7 +522,8 @@ private fun RoleScreenContent(
     when (screen) {
         AppScreen.RequesterHome,
         AppScreen.RequesterNewRequest,
-        AppScreen.RequesterRequestDetail -> RequesterRequestPanel(
+        AppScreen.RequesterRequestDetail,
+        AppScreen.RequesterFeedback -> RequesterRequestPanel(
             screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
@@ -700,6 +701,7 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.RequesterHome -> "My Requests"
         AppScreen.RequesterNewRequest -> "New Request"
         AppScreen.RequesterRequestDetail -> "Request Detail"
+        AppScreen.RequesterFeedback -> "Feedback"
         AppScreen.RequesterAccount -> "Account"
         AppScreen.CoordinatorHome -> "Home"
         AppScreen.CoordinatorQueue -> "Request Queue"

@@ -15,6 +15,7 @@ enum class AppScreen {
     RequesterHome,
     RequesterNewRequest,
     RequesterRequestDetail,
+    RequesterFeedback,
     RequesterAccount,
     CoordinatorHome,
     CoordinatorQueue,
@@ -58,7 +59,8 @@ fun roleHomeScreen(role: UserRole): AppScreen {
 fun parentScreen(screen: AppScreen): AppScreen? {
     return when (screen) {
         AppScreen.RequesterNewRequest,
-        AppScreen.RequesterRequestDetail -> AppScreen.RequesterHome
+        AppScreen.RequesterRequestDetail,
+        AppScreen.RequesterFeedback -> AppScreen.RequesterHome
         AppScreen.CoordinatorQueue,
         AppScreen.CoordinatorReports -> AppScreen.CoordinatorHome
         AppScreen.CoordinatorRequestDetail,
