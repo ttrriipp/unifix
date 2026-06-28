@@ -8,9 +8,9 @@ import org.junit.Test
 class AppShellStateTest {
     @Test
     fun roleDashboardTitle_returnsExpectedRoleLabels() {
-        assertEquals("Requester", roleDashboardTitle(UserRole.PIC))
-        assertEquals("Maintenance Coordinator", roleDashboardTitle(UserRole.GESU))
-        assertEquals("Technician", roleDashboardTitle(UserRole.PERSONNEL))
+        assertEquals("PIC", roleDashboardTitle(UserRole.PIC))
+        assertEquals("GESU", roleDashboardTitle(UserRole.GESU))
+        assertEquals("Personnel", roleDashboardTitle(UserRole.PERSONNEL))
         assertEquals("Admin", roleDashboardTitle(UserRole.ADMIN))
     }
 

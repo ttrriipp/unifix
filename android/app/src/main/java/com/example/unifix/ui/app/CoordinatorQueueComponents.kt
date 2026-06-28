@@ -196,7 +196,7 @@ private fun QueueItemCard(item: GesuQueueItem, onClick: () -> Unit) {
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = item.requestedBy.orEmpty().ifBlank { "Requester" },
+                            text = item.requestedBy.orEmpty().ifBlank { "PIC" },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

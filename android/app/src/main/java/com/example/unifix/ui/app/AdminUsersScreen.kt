@@ -151,7 +151,7 @@ fun AdminUsersScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("" to "All", "admin" to "Admin", "gesu" to "Coordinator", "personnel" to "Technician", "pic" to "Requester").forEach { (value, label) ->
+                listOf("" to "All", "admin" to "Admin", "gesu" to "GESU", "personnel" to "Personnel", "pic" to "PIC").forEach { (value, label) ->
                     FilterChip(
                         selected = selectedRoleFilter == value,
                         onClick = { selectedRoleFilter = value },
@@ -293,7 +293,7 @@ private fun AdminUserForm(
                     FilterChip(
                         selected = selectedRole == role,
                         onClick = { selectedRole = role },
-                        label = { Text(role.replaceFirstChar { it.titlecase() }, style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(roleDisplayLabel(role), style = MaterialTheme.typography.labelSmall) },
                     )
                 }
             }
@@ -411,6 +411,16 @@ private fun roleIdFromName(role: String): Int {
         "personnel" -> 3
         "pic" -> 4
         else -> 4
+    }
+}
+
+private fun roleDisplayLabel(role: String): String {
+    return when (role) {
+        "gesu" -> "GESU"
+        "pic" -> "PIC"
+        "admin" -> "Admin"
+        "personnel" -> "Personnel"
+        else -> role.replaceFirstChar { it.titlecase() }
     }
 }
 
