@@ -78,7 +78,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=WorkUpdateApiTest`, `php artisan test --compact`
 
 - [x] Task 14: Android Personnel Work Update Flow
-  Commit: Pending current Task 14 implementation commit
+  Commit: `0763aec` - `Add Android personnel work updates`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`
 
 ### Current Verification Baseline
@@ -405,7 +405,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 ## Task 14: Android Personnel Work Update Flow
 
 **Status:** Completed  
-**Commit:** Pending current Task 14 implementation commit
+**Commit:** `0763aec`
 
 **Description:** Build maintenance personnel screens for task progress, action taken, materials used, and completion.
 
