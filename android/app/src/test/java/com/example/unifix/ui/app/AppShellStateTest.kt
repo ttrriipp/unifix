@@ -24,6 +24,7 @@ class AppShellStateTest {
     @Test
     fun parentScreen_returnsRoleHomeForChildRoutes() {
         assertEquals(AppScreen.RequesterHome, parentScreen(AppScreen.RequesterNewRequest))
+        assertEquals(AppScreen.RequesterHome, parentScreen(AppScreen.RequesterRequestDetail))
         assertEquals(AppScreen.CoordinatorHome, parentScreen(AppScreen.CoordinatorQueue))
         assertEquals(AppScreen.TechnicianHome, parentScreen(AppScreen.TechnicianTasks))
         assertEquals(AppScreen.AdminHome, parentScreen(AppScreen.AdminReports))

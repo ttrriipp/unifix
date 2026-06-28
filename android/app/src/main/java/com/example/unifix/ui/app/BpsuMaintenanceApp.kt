@@ -427,9 +427,12 @@ private fun RoleScreenContent(
         AppScreen.AdminHome -> RoleHomeActions(role = role, onNavigate = onNavigate)
         AppScreen.RequesterNewRequest,
         AppScreen.RequesterRequests,
+        AppScreen.RequesterRequestDetail,
         AppScreen.RequesterFeedback -> PicRequestPanel(
+            screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
+            onNavigate = onNavigate,
         )
         AppScreen.CoordinatorQueue -> GesuQueuePanel(
             session = session,
@@ -505,6 +508,7 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.RequesterHome -> "Requester Home"
         AppScreen.RequesterNewRequest -> "New Request"
         AppScreen.RequesterRequests -> "My Requests"
+        AppScreen.RequesterRequestDetail -> "Request Detail"
         AppScreen.RequesterFeedback -> "Feedback"
         AppScreen.CoordinatorHome -> "Coordinator Home"
         AppScreen.CoordinatorQueue -> "Request Queue"

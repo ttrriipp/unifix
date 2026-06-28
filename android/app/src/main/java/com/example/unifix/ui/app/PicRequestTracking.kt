@@ -47,6 +47,7 @@ internal fun EmptyRequestList() {
 internal fun RecentRequestRow(
     request: MaintenanceRequestSummary,
     isSelected: Boolean = false,
+    actionLabel: String = "Give Feedback",
     onSelect: (() -> Unit)? = null,
 ) {
     Card(
@@ -91,11 +92,64 @@ internal fun RecentRequestRow(
             if (onSelect != null) {
                 TextButton(
                     onClick = onSelect,
-                    enabled = request.currentStatus == "completed",
                 ) {
-                    Text(if (isSelected) "Selected" else "Give Feedback")
+                    Text(if (isSelected) "Selected" else actionLabel)
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun RequestDetailPanel(
+    request: MaintenanceRequestSummary,
+    onFeedback: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = request.requestNumber,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            DetailRow("Status", request.currentStatus.replaceFirstChar { it.titlecase() })
+            DetailRow("Location", "${request.locationBuilding} / ${request.roomArea}")
+            DetailRow("Urgency", request.urgencyLevel.replaceFirstChar { it.titlecase() })
+            DetailRow("Contact", "${request.contactPerson} / ${request.contactNumber}")
+            Text(
+                text = request.description,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(
+                onClick = onFeedback,
+                enabled = request.currentStatus == "completed",
+            ) {
+                Text("Open Feedback")
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

@@ -35,8 +35,10 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun PicRequestPanel(
+    screen: AppScreen,
     session: AuthSession?,
     maintenanceRequestApiClient: MaintenanceRequestApiClient,
+    onNavigate: (AppScreen) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -48,8 +50,10 @@ fun PicRequestPanel(
     var isFeedbackSaving by rememberSaveable { mutableStateOf(false) }
     var formMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedFeedbackRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedDetailRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     val recentRequests = remember { mutableStateListOf<MaintenanceRequestSummary>() }
     val selectedFeedbackRequest = recentRequests.firstOrNull { it.id == selectedFeedbackRequestId }
+    val selectedDetailRequest = recentRequests.firstOrNull { it.id == selectedDetailRequestId }
 
     LaunchedEffect(token) {
         if (token == null) {
@@ -75,11 +79,6 @@ fun PicRequestPanel(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        SectionHeader(
-            title = "Request Submission",
-            subtitle = "Create an official maintenance request for your office.",
-        )
-
         if (isLoading) {
             StatusBand("Loading offices and categories...")
         }
@@ -88,102 +87,166 @@ fun PicRequestPanel(
             StatusBand(loadError.orEmpty(), isError = true)
         }
 
-        val availableMasterData = masterData
-        if (availableMasterData != null) {
-            RequestForm(
-                masterData = availableMasterData,
-                initialContactPerson = session?.user?.name.orEmpty(),
-                isSubmitting = isSubmitting,
-                formMessage = formMessage,
-                onSubmit = { draft ->
-                    val errors = draft.validationErrors()
-                    if (errors.isNotEmpty()) {
-                        formMessage = errors.first()
-                        return@RequestForm
-                    }
-
-                    if (token == null) {
-                        recentRequests.add(0, draft.toPreviewSummary())
-                        formMessage = "Preview request added to the tracking list."
-                        return@RequestForm
-                    }
-
-                    isSubmitting = true
-                    formMessage = null
-                    coroutineScope.launch {
-                        maintenanceRequestApiClient.submitRequest(token, draft)
-                            .onSuccess {
-                                recentRequests.add(0, it)
-                                formMessage = "Request ${it.requestNumber} submitted."
+        when (screen) {
+            AppScreen.RequesterNewRequest -> {
+                SectionHeader(
+                    title = "New Request",
+                    subtitle = "Create an official maintenance request for your office.",
+                )
+                val availableMasterData = masterData
+                if (availableMasterData != null) {
+                    RequestForm(
+                        masterData = availableMasterData,
+                        initialContactPerson = session?.user?.name.orEmpty(),
+                        isSubmitting = isSubmitting,
+                        formMessage = formMessage,
+                        onSubmit = { draft ->
+                            val errors = draft.validationErrors()
+                            if (errors.isNotEmpty()) {
+                                formMessage = errors.first()
+                                return@RequestForm
                             }
-                            .onFailure {
-                                formMessage = it.message ?: "Unable to submit request."
+
+                            if (token == null) {
+                                recentRequests.add(0, draft.toPreviewSummary())
+                                formMessage = "Preview request added to My Requests."
+                                return@RequestForm
                             }
-                        isSubmitting = false
-                    }
-                },
-            )
-        }
 
-        SectionHeader(
-            title = "Recent Requests",
-            subtitle = "New submissions from this app session appear here first.",
-        )
-
-        if (recentRequests.isEmpty()) {
-            EmptyRequestList()
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                recentRequests.forEach { request ->
-                    RecentRequestRow(
-                        request = request,
-                        isSelected = request.id == selectedFeedbackRequestId,
-                        onSelect = { selectedFeedbackRequestId = request.id },
+                            isSubmitting = true
+                            formMessage = null
+                            coroutineScope.launch {
+                                maintenanceRequestApiClient.submitRequest(token, draft)
+                                    .onSuccess {
+                                        recentRequests.add(0, it)
+                                        formMessage = "Request ${it.requestNumber} submitted."
+                                    }
+                                    .onFailure {
+                                        formMessage = it.message ?: "Unable to submit request."
+                                    }
+                                isSubmitting = false
+                            }
+                        },
                     )
                 }
             }
-        }
 
-        if (selectedFeedbackRequest != null) {
-            PicFeedbackPanel(
-                request = selectedFeedbackRequest,
-                isSaving = isFeedbackSaving,
-                onSubmit = { draft ->
-                    val errors = draft.validationErrors()
-                    if (errors.isNotEmpty()) {
-                        formMessage = errors.first()
-                        return@PicFeedbackPanel
-                    }
+            AppScreen.RequesterRequests -> {
+                SectionHeader(
+                    title = "My Requests",
+                    subtitle = "Review submitted requests and open details.",
+                )
+                RequesterRequestList(
+                    requests = recentRequests,
+                    emptyMessage = "No requests are available yet.",
+                    actionLabel = "View Details",
+                    selectedRequestId = selectedDetailRequestId,
+                    onSelect = { request ->
+                        selectedDetailRequestId = request.id
+                        onNavigate(AppScreen.RequesterRequestDetail)
+                    },
+                )
+            }
 
-                    if (token == null) {
-                        formMessage = "Preview mode: feedback is available after login."
-                        return@PicFeedbackPanel
-                    }
+            AppScreen.RequesterRequestDetail -> {
+                SectionHeader(
+                    title = "Request Detail",
+                    subtitle = "Review request status, location, and contact information.",
+                )
+                if (selectedDetailRequest == null) {
+                    StatusBand("Select a request from My Requests to view details.")
+                } else {
+                    RequestDetailPanel(
+                        request = selectedDetailRequest,
+                        onFeedback = {
+                            selectedFeedbackRequestId = selectedDetailRequest.id
+                            onNavigate(AppScreen.RequesterFeedback)
+                        },
+                    )
+                }
+            }
 
-                    isFeedbackSaving = true
-                    formMessage = null
-                    coroutineScope.launch {
-                        val result = if (draft.isSatisfactory) {
-                            maintenanceRequestApiClient.confirmRequest(token, selectedFeedbackRequest.id, draft)
-                        } else {
-                            maintenanceRequestApiClient.reopenRequest(token, selectedFeedbackRequest.id, draft)
-                        }
+            AppScreen.RequesterFeedback -> {
+                SectionHeader(
+                    title = "Feedback / Confirmation",
+                    subtitle = "Confirm completed work or reopen it with remarks.",
+                )
+                RequesterRequestList(
+                    requests = recentRequests.filter { it.currentStatus == "completed" },
+                    emptyMessage = "No completed requests are ready for feedback.",
+                    actionLabel = "Give Feedback",
+                    selectedRequestId = selectedFeedbackRequestId,
+                    onSelect = { selectedFeedbackRequestId = it.id },
+                )
 
-                        result
-                            .onSuccess { feedback ->
-                                val index = recentRequests.indexOfFirst { it.id == feedback.requestId }
-                                if (index >= 0) {
-                                    recentRequests[index] = recentRequests[index].copy(currentStatus = feedback.currentStatus)
+                if (selectedFeedbackRequest != null) {
+                    PicFeedbackPanel(
+                        request = selectedFeedbackRequest,
+                        isSaving = isFeedbackSaving,
+                        onSubmit = { draft ->
+                            val errors = draft.validationErrors()
+                            if (errors.isNotEmpty()) {
+                                formMessage = errors.first()
+                                return@PicFeedbackPanel
+                            }
+
+                            if (token == null) {
+                                formMessage = "Preview mode: feedback is available after login."
+                                return@PicFeedbackPanel
+                            }
+
+                            isFeedbackSaving = true
+                            formMessage = null
+                            coroutineScope.launch {
+                                val result = if (draft.isSatisfactory) {
+                                    maintenanceRequestApiClient.confirmRequest(token, selectedFeedbackRequest.id, draft)
+                                } else {
+                                    maintenanceRequestApiClient.reopenRequest(token, selectedFeedbackRequest.id, draft)
                                 }
-                                formMessage = "Feedback saved for ${feedback.requestNumber}."
+
+                                result
+                                    .onSuccess { feedback ->
+                                        val index = recentRequests.indexOfFirst { it.id == feedback.requestId }
+                                        if (index >= 0) {
+                                            recentRequests[index] = recentRequests[index].copy(currentStatus = feedback.currentStatus)
+                                        }
+                                        formMessage = "Feedback saved for ${feedback.requestNumber}."
+                                    }
+                                    .onFailure {
+                                        formMessage = it.message ?: "Unable to save feedback."
+                                    }
+                                isFeedbackSaving = false
                             }
-                            .onFailure {
-                                formMessage = it.message ?: "Unable to save feedback."
-                            }
-                        isFeedbackSaving = false
-                    }
-                },
-            )
+                        },
+                    )
+                }
+            }
+
+            else -> Unit
+        }
+    }
+}
+
+@Composable
+private fun RequesterRequestList(
+    requests: List<MaintenanceRequestSummary>,
+    emptyMessage: String,
+    actionLabel: String,
+    selectedRequestId: Long?,
+    onSelect: (MaintenanceRequestSummary) -> Unit,
+) {
+    if (requests.isEmpty()) {
+        StatusBand(emptyMessage)
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            requests.forEach { request ->
+                RecentRequestRow(
+                    request = request,
+                    isSelected = request.id == selectedRequestId,
+                    actionLabel = actionLabel,
+                    onSelect = { onSelect(request) },
+                )
+            }
         }
     }
 }

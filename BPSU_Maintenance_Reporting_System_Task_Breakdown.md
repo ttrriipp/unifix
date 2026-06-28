@@ -536,22 +536,23 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 19: Requester Dedicated Screens
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** Pending implementation commit
 
 **Description:** Split the Requester experience into dedicated screens for home, new request, my requests, request detail, and feedback/confirmation.
 
 **Acceptance criteria:**
-- [ ] Requester can submit a new request from a dedicated New Request screen.
-- [ ] Requester can review own requests from a My Requests screen.
-- [ ] Requester can open a request detail screen and confirm or reopen completed work from a focused feedback screen.
+- [x] Requester can submit a new request from a dedicated New Request screen.
+- [x] Requester can review own requests from a My Requests screen.
+- [x] Requester can open a request detail screen and confirm or reopen completed work from a focused feedback screen.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual Requester submit, track, and feedback walkthrough on physical device.
 
 **Dependencies:** Task 18
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -695,7 +696,8 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 - [x] Role labels use Requester, Maintenance Coordinator, Technician, and Admin across Android UI.
 - [x] Each role has a dedicated home screen.
 - [ ] Core workflows use dedicated screens instead of one long dashboard.
-- [x] Android unit tests and debug build pass after Task 18.
+- [x] Requester workflow uses dedicated screens for submission, request list, detail, and feedback.
+- [x] Android unit tests and debug build pass after Task 19.
 - [ ] Full physical-device role walkthrough passes after Task 23.
 
 ---
