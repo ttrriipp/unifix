@@ -48,14 +48,14 @@ class MaintenanceRequestController extends Controller
             'preferred_schedule' => ['nullable', 'date', 'after_or_equal:today'],
             'contact_person' => ['required', 'string', 'max:255'],
             'contact_number' => ['required', 'string', 'max:255'],
-            'photo_path' => ['nullable', 'file', 'max:5120'],
+            'photo_path' => ['nullable'],
             'additional_remarks' => ['nullable', 'string'],
         ]);
 
         $maintenanceRequest = DB::transaction(function () use ($data, $user, $request): MaintenanceRequest {
             // Handle photo upload
             $photoPath = null;
-            if ($request->hasFile('photo_path')) {
+            if ($request->hasFile('photo_path') && $request->file('photo_path')->isValid()) {
                 $photoPath = $request->file('photo_path')->store('requests', 'public');
             }
 
