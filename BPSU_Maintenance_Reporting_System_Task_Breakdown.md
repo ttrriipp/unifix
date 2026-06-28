@@ -86,7 +86,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Verification: `php artisan test --compact --filter=FeedbackReportsApiTest`, `php artisan test --compact`
 
 - [x] Task 16: Android Feedback and Reports Screens
-  Commit: Pending current Task 16 implementation commit
+  Commit: `24b7248` - `Add Android feedback and reports`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
 
 ### Current Verification Baseline
@@ -458,7 +458,7 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 ## Task 16: Android Feedback and Reports Screens
 
 **Status:** Completed  
-**Commit:** Pending current Task 16 implementation commit
+**Commit:** `24b7248`
 
 **Description:** Build PIC feedback/confirmation screens and basic filtered reports for GESU/Admin.
 
