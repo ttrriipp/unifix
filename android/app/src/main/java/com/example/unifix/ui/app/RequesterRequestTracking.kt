@@ -198,14 +198,20 @@ internal fun RequestDetailPanel(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Medium,
                         )
+                        val photoUrl = buildPhotoUrl(request.photoPath)
                         coil.compose.AsyncImage(
-                            model = buildPhotoUrl(request.photoPath),
+                            model = photoUrl,
                             contentDescription = "Request photo",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
                                 .clip(MaterialTheme.shapes.medium),
                             contentScale = ContentScale.Crop,
+                        )
+                        Text(
+                            text = photoUrl,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
