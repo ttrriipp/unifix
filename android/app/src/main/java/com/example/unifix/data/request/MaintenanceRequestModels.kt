@@ -399,8 +399,8 @@ private fun parsePicRequestItem(json: String): MaintenanceRequestSummary {
     return MaintenanceRequestSummary(
         id = requiredJsonLong(json, "id"),
         requestNumber = requiredJsonString(json, "request_number"),
-        officeId = requiredJsonLong(json, "office_id"),
-        categoryId = requiredJsonLong(json, "category_id"),
+        officeId = optionalJsonLong(json, "office_id") ?: 0,
+        categoryId = optionalJsonLong(json, "category_id") ?: 0,
         locationBuilding = requiredJsonString(json, "location_building"),
         roomArea = requiredJsonString(json, "room_area"),
         description = requiredJsonString(json, "description"),
