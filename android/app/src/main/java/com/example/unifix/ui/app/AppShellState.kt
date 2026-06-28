@@ -33,10 +33,10 @@ enum class AppScreen {
 
 fun roleDashboardTitle(role: UserRole): String {
     return when (role) {
-        UserRole.PIC -> "PIC"
-        UserRole.GESU -> "GESU"
-        UserRole.PERSONNEL -> "Personnel"
-        UserRole.ADMIN -> "Admin"
+        UserRole.PIC -> "Person-in-Charge (PIC)"
+        UserRole.GESU -> "General Services Unit (GESU)"
+        UserRole.PERSONNEL -> "Maintenance Personnel"
+        UserRole.ADMIN -> "System Admin"
     }
 }
 

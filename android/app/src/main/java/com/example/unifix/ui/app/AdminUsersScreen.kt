@@ -152,7 +152,7 @@ fun AdminUsersScreen(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf("" to "All", "admin" to "Admin", "gesu" to "GESU", "personnel" to "Personnel", "pic" to "PIC").forEach { (value, label) ->
+                listOf("" to "All", "admin" to "System Admin", "gesu" to "GESU", "personnel" to "Personnel", "pic" to "PIC").forEach { (value, label) ->
                     FilterChip(
                         selected = selectedRoleFilter == value,
                         onClick = { selectedRoleFilter = value },
@@ -504,8 +504,8 @@ private fun roleDisplayLabel(role: String): String {
     return when (role) {
         "gesu" -> "GESU"
         "pic" -> "PIC"
-        "admin" -> "Admin"
-        "personnel" -> "Personnel"
+        "admin" -> "System Admin"
+        "personnel" -> "Maintenance Personnel"
         else -> role.replaceFirstChar { it.titlecase() }
     }
 }
