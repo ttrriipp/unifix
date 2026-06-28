@@ -1,5 +1,6 @@
 package com.example.unifix.ui.app
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,37 +21,27 @@ import com.example.unifix.data.request.GesuQueueItem
 @Composable
 internal fun CoordinatorQueueList(
     queue: List<GesuQueueItem>,
-    selectedRequest: GesuQueueItem?,
     onSelect: (GesuQueueItem) -> Unit,
 ) {
-    if (queue.isEmpty()) {
-        // Empty state handled by caller
-    } else {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            queue.forEach { item ->
-                QueueItemCard(
-                    item = item,
-                    isSelected = item.id == selectedRequest?.id,
-                    onSelect = { onSelect(item) },
-                )
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        queue.forEach { item ->
+            QueueItemCard(
+                item = item,
+                onClick = { onSelect(item) },
+            )
         }
     }
 }
 
 @Composable
-private fun QueueItemCard(item: GesuQueueItem, isSelected: Boolean, onSelect: () -> Unit) {
+private fun QueueItemCard(item: GesuQueueItem, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 0.dp else 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -86,9 +76,6 @@ private fun QueueItemCard(item: GesuQueueItem, isSelected: Boolean, onSelect: ()
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            TextButton(onClick = onSelect) {
-                Text(if (isSelected) "Selected" else "Review")
-            }
         }
     }
 }

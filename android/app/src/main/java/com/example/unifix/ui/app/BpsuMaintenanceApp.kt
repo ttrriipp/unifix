@@ -527,11 +527,14 @@ private fun RoleScreenContent(
             maintenanceRequestApiClient = maintenanceRequestApiClient,
             onNavigate = { currentScreen -> onNavigate(currentScreen) },
         )
-        AppScreen.RequesterAccount -> RequesterAccountScreen(
+        AppScreen.RequesterAccount,
+        AppScreen.CoordinatorAccount,
+        AppScreen.TechnicianAccount,
+        AppScreen.AdminAccount -> AccountScreen(
             session = session,
+            role = role,
             onSignOutClick = onSignOutClick,
         )
-        AppScreen.CoordinatorHome -> CoordinatorHomeContent(onNavigate = onNavigate)
         AppScreen.CoordinatorQueue,
         AppScreen.CoordinatorRequestDetail,
         AppScreen.CoordinatorSchedule -> CoordinatorQueueFlow(
@@ -545,7 +548,6 @@ private fun RoleScreenContent(
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
         )
-        AppScreen.TechnicianHome -> TechnicianHomeContent(onNavigate = onNavigate)
         AppScreen.TechnicianTasks,
         AppScreen.TechnicianTaskDetail -> TechnicianTaskFlow(
             screen = screen,
@@ -553,51 +555,89 @@ private fun RoleScreenContent(
             maintenanceRequestApiClient = maintenanceRequestApiClient,
             onNavigate = onNavigate,
         )
-        AppScreen.AdminHome -> AdminHomeContent(onNavigate = onNavigate)
     }
 }
 
-// ─── Role Home Content ───────────────────────────────────────────────────────
+// ─── Shared Account Screen ───────────────────────────────────────────────────
 
 @Composable
-private fun CoordinatorHomeContent(onNavigate: (AppScreen) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HomeActionCard(
-            icon = Icons.AutoMirrored.Filled.Assignment,
-            title = "Request Queue",
-            subtitle = "Review, assess, and schedule maintenance requests",
-            onClick = { onNavigate(AppScreen.CoordinatorQueue) },
-        )
-        HomeActionCard(
-            icon = Icons.Filled.Assessment,
-            title = "Reports",
-            subtitle = "Filter and review maintenance request history",
-            onClick = { onNavigate(AppScreen.CoordinatorReports) },
-        )
-    }
-}
+private fun AccountScreen(
+    session: AuthSession?,
+    role: UserRole,
+    onSignOutClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                Icons.Filled.Person,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = session?.user?.name ?: "Preview User",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = roleDashboardTitle(role),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (session?.user != null) {
+                    DetailField(label = "Employee ID", value = session.user.employeeId.orEmpty())
+                    DetailField(label = "Email", value = session.user.email)
+                    DetailField(label = "Office", value = session.user.office.orEmpty())
+                }
+            }
+        }
 
-@Composable
-private fun TechnicianHomeContent(onNavigate: (AppScreen) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HomeActionCard(
-            icon = Icons.Filled.Build,
-            title = "Assigned Tasks",
-            subtitle = "View tasks assigned to you and record work updates",
-            onClick = { onNavigate(AppScreen.TechnicianTasks) },
-        )
-    }
-}
-
-@Composable
-private fun AdminHomeContent(onNavigate: (AppScreen) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        HomeActionCard(
-            icon = Icons.Filled.Assessment,
-            title = "Reports",
-            subtitle = "Review system-wide maintenance reports and analytics",
-            onClick = { onNavigate(AppScreen.AdminReports) },
-        )
+        Button(
+            onClick = onSignOutClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            shape = MaterialTheme.shapes.medium,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.Logout,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text("Sign out", style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 
@@ -670,17 +710,17 @@ private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
             BottomNavItem(AppScreen.RequesterAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
         UserRole.GESU -> listOf(
-            BottomNavItem(AppScreen.CoordinatorHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
-            BottomNavItem(AppScreen.CoordinatorQueue, "Queue", Icons.AutoMirrored.Outlined.Assignment, Icons.AutoMirrored.Filled.Assignment),
+            BottomNavItem(AppScreen.CoordinatorQueue, "Queue", Icons.AutoMirrored.Outlined.Assignment, Icons.AutoMirrored.Filled.Assignment, isHome = true),
             BottomNavItem(AppScreen.CoordinatorReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment),
+            BottomNavItem(AppScreen.CoordinatorAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
         UserRole.PERSONNEL -> listOf(
-            BottomNavItem(AppScreen.TechnicianHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
-            BottomNavItem(AppScreen.TechnicianTasks, "Tasks", Icons.Outlined.Build, Icons.Filled.Build),
+            BottomNavItem(AppScreen.TechnicianTasks, "Tasks", Icons.Outlined.Build, Icons.Filled.Build, isHome = true),
+            BottomNavItem(AppScreen.TechnicianAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
         UserRole.ADMIN -> listOf(
-            BottomNavItem(AppScreen.AdminHome, "Home", Icons.Outlined.Home, Icons.Filled.Home, isHome = true),
-            BottomNavItem(AppScreen.AdminReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment),
+            BottomNavItem(AppScreen.AdminReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment, isHome = true),
+            BottomNavItem(AppScreen.AdminAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
     }
 }
@@ -688,9 +728,9 @@ private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
 private fun isHomeScreen(screen: AppScreen): Boolean {
     return screen in listOf(
         AppScreen.RequesterHome,
-        AppScreen.CoordinatorHome,
-        AppScreen.TechnicianHome,
-        AppScreen.AdminHome,
+        AppScreen.CoordinatorQueue,
+        AppScreen.TechnicianTasks,
+        AppScreen.AdminReports,
     )
 }
 
@@ -701,98 +741,16 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.RequesterRequestDetail -> "Request Detail"
         AppScreen.RequesterFeedback -> "Feedback"
         AppScreen.RequesterAccount -> "Account"
-        AppScreen.CoordinatorHome -> "Home"
         AppScreen.CoordinatorQueue -> "Request Queue"
         AppScreen.CoordinatorRequestDetail -> "Request Detail"
         AppScreen.CoordinatorSchedule -> "Schedule & Assign"
         AppScreen.CoordinatorReports -> "Reports"
-        AppScreen.TechnicianHome -> "Home"
+        AppScreen.CoordinatorAccount -> "Account"
         AppScreen.TechnicianTasks -> "My Tasks"
         AppScreen.TechnicianTaskDetail -> "Task Detail"
-        AppScreen.AdminHome -> "Home"
+        AppScreen.TechnicianAccount -> "Account"
         AppScreen.AdminReports -> "Reports"
-    }
-}
-
-@Composable
-private fun RequesterAccountScreen(
-    session: AuthSession?,
-    onSignOutClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Profile card
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 1.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(56.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Icon(
-                                Icons.Filled.Person,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = session?.user?.name ?: "Preview User",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = "Requester",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                if (session?.user != null) {
-                    DetailField(label = "Employee ID", value = session.user.employeeId.orEmpty())
-                    DetailField(label = "Email", value = session.user.email)
-                    DetailField(label = "Office", value = session.user.office.orEmpty())
-                }
-            }
-        }
-
-        // Sign out button
-        Button(
-            onClick = onSignOutClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            shape = MaterialTheme.shapes.medium,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
-        ) {
-            Icon(
-                Icons.AutoMirrored.Filled.Logout,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text("Sign out", style = MaterialTheme.typography.labelLarge)
-        }
+        AppScreen.AdminAccount -> "Account"
     }
 }
 

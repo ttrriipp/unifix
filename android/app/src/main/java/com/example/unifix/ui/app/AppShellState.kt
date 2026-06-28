@@ -17,16 +17,16 @@ enum class AppScreen {
     RequesterRequestDetail,
     RequesterFeedback,
     RequesterAccount,
-    CoordinatorHome,
     CoordinatorQueue,
     CoordinatorRequestDetail,
     CoordinatorSchedule,
     CoordinatorReports,
-    TechnicianHome,
+    CoordinatorAccount,
     TechnicianTasks,
     TechnicianTaskDetail,
-    AdminHome,
+    TechnicianAccount,
     AdminReports,
+    AdminAccount,
 }
 
 fun roleDashboardTitle(role: UserRole): String {
@@ -50,9 +50,9 @@ fun roleDashboardSubtitle(role: UserRole): String {
 fun roleHomeScreen(role: UserRole): AppScreen {
     return when (role) {
         UserRole.PIC -> AppScreen.RequesterHome
-        UserRole.GESU -> AppScreen.CoordinatorHome
-        UserRole.PERSONNEL -> AppScreen.TechnicianHome
-        UserRole.ADMIN -> AppScreen.AdminHome
+        UserRole.GESU -> AppScreen.CoordinatorQueue
+        UserRole.PERSONNEL -> AppScreen.TechnicianTasks
+        UserRole.ADMIN -> AppScreen.AdminReports
     }
 }
 
@@ -61,17 +61,18 @@ fun parentScreen(screen: AppScreen): AppScreen? {
         AppScreen.RequesterNewRequest,
         AppScreen.RequesterRequestDetail,
         AppScreen.RequesterFeedback -> AppScreen.RequesterHome
-        AppScreen.CoordinatorQueue,
-        AppScreen.CoordinatorReports -> AppScreen.CoordinatorHome
         AppScreen.CoordinatorRequestDetail,
         AppScreen.CoordinatorSchedule -> AppScreen.CoordinatorQueue
-        AppScreen.TechnicianTasks -> AppScreen.TechnicianHome
         AppScreen.TechnicianTaskDetail -> AppScreen.TechnicianTasks
-        AppScreen.AdminReports -> AppScreen.AdminHome
+        // Root-level tabs have no parent (no back button)
         AppScreen.RequesterHome,
         AppScreen.RequesterAccount,
-        AppScreen.CoordinatorHome,
-        AppScreen.TechnicianHome,
-        AppScreen.AdminHome -> null
+        AppScreen.CoordinatorQueue,
+        AppScreen.CoordinatorReports,
+        AppScreen.CoordinatorAccount,
+        AppScreen.TechnicianTasks,
+        AppScreen.TechnicianAccount,
+        AppScreen.AdminReports,
+        AppScreen.AdminAccount -> null
     }
 }

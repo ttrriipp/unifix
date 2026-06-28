@@ -87,7 +87,6 @@ fun TechnicianTaskFlow(
                 } else {
                     TechnicianTaskList(
                         tasks = tasks,
-                        selectedTask = selectedTask,
                         onSelect = { task ->
                             selectedTaskId = task.id
                             hasRecordedAction = false

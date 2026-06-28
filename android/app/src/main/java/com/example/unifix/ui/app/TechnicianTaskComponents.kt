@@ -1,5 +1,6 @@
 package com.example.unifix.ui.app
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +23,6 @@ import com.example.unifix.data.request.PersonnelTaskItem
 @Composable
 internal fun TechnicianTaskList(
     tasks: List<PersonnelTaskItem>,
-    selectedTask: PersonnelTaskItem?,
     onSelect: (PersonnelTaskItem) -> Unit,
 ) {
     if (tasks.isEmpty()) {
@@ -37,7 +36,6 @@ internal fun TechnicianTaskList(
             tasks.forEach { task ->
                 PersonnelTaskCard(
                     task = task,
-                    isSelected = task.id == selectedTask?.id,
                     onSelect = { onSelect(task) },
                 )
             }
@@ -46,18 +44,14 @@ internal fun TechnicianTaskList(
 }
 
 @Composable
-private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSelect: () -> Unit) {
+private fun PersonnelTaskCard(task: PersonnelTaskItem, onSelect: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 0.dp else 1.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -94,9 +88,6 @@ private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSe
             )
             if (!task.scheduledAt.isNullOrBlank()) {
                 DetailField(label = "Scheduled", value = task.scheduledAt)
-            }
-            TextButton(onClick = onSelect) {
-                Text(if (isSelected) "Selected" else "Review Work")
             }
         }
     }

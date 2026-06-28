@@ -94,7 +94,6 @@ fun CoordinatorQueueFlow(
                 } else {
                     CoordinatorQueueList(
                         queue = queue,
-                        selectedRequest = selectedRequest,
                         onSelect = { item ->
                             selectedRequestId = item.id
                             onNavigate(AppScreen.CoordinatorRequestDetail)
