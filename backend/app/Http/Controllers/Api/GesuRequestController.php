@@ -125,7 +125,7 @@ class GesuRequestController extends Controller
 
         $data = $request->validate([
             'assigned_to_user_id' => ['required', 'integer'],
-            'scheduled_at' => ['required', 'date'],
+            'scheduled_at' => ['required', 'date', 'after_or_equal:today'],
             'schedule_remarks' => ['nullable', 'string'],
         ]);
 

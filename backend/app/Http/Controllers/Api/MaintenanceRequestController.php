@@ -45,7 +45,7 @@ class MaintenanceRequestController extends Controller
             'room_area' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'urgency_level' => ['required', Rule::in(['low', 'normal', 'high', 'emergency'])],
-            'preferred_schedule' => ['nullable', 'date'],
+            'preferred_schedule' => ['nullable', 'date', 'after_or_equal:today'],
             'contact_person' => ['required', 'string', 'max:255'],
             'contact_number' => ['required', 'string', 'max:255'],
             'photo_path' => ['nullable', 'string', 'max:255'],
