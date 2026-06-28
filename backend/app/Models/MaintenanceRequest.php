@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'assessment_remarks',
     'assigned_to_user_id',
     'scheduled_at',
+    'completion_date',
 ])]
 class MaintenanceRequest extends Model
 {
@@ -34,6 +35,7 @@ class MaintenanceRequest extends Model
         return [
             'preferred_schedule' => 'datetime',
             'scheduled_at' => 'datetime',
+            'completion_date' => 'datetime',
         ];
     }
 
@@ -60,5 +62,15 @@ class MaintenanceRequest extends Model
     public function statusLogs(): HasMany
     {
         return $this->hasMany(RequestStatusLog::class, 'request_id');
+    }
+
+    public function workUpdates(): HasMany
+    {
+        return $this->hasMany(WorkUpdate::class, 'request_id');
+    }
+
+    public function materialsUsed(): HasMany
+    {
+        return $this->hasMany(MaterialUsed::class, 'request_id');
     }
 }

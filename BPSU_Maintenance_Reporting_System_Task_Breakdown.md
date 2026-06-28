@@ -4,7 +4,7 @@
 **Updated:** June 27, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-12 completed and committed
+**Current status:** Tasks 1-13 completed and committed
 
 ---
 
@@ -73,12 +73,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `45a0c84` - `Add Android scheduling and personnel tasks`
   Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
 
+- [x] Task 13: Backend Work Updates, Materials, and Completion
+  Commit: Pending current Task 13 implementation commit
+  Verification: `php artisan test --compact --filter=WorkUpdateApiTest`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 26 tests passed, 116 assertions
+- Latest backend verified result: 30 tests passed, 129 assertions
 
 ---
 
@@ -373,22 +377,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 13: Backend Work Updates, Materials, and Completion
 
-**Status:** Pending
+**Status:** Completed
+
+**Commit:** Pending current Task 13 implementation commit
 
 **Description:** Add personnel endpoints for starting work, recording action taken, recording materials used, and marking requests completed.
 
 **Acceptance criteria:**
-- [ ] Assigned personnel can mark a request `in_progress`.
-- [ ] Assigned personnel can add work updates and materials used.
-- [ ] Action taken is required before marking completed.
-- [ ] Completed requests become available for PIC confirmation.
+- [x] Assigned personnel can mark a request `in_progress`.
+- [x] Assigned personnel can add work updates and materials used.
+- [x] Action taken is required before marking completed.
+- [x] Completed requests become available for PIC confirmation.
 
 **Verification:**
-- [ ] `php artisan test --compact --filter=WorkUpdateApiTest`
-- [ ] `php artisan test --compact`
+- [x] `php artisan test --compact --filter=WorkUpdateApiTest`
+- [x] `php artisan test --compact`
 
 **Dependencies:** Task 11  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -510,12 +516,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 4: Scheduling and Completion
 
-**Status:** Scheduling and personnel task list implemented through Task 12; personnel work updates pending
+**Status:** Backend completion flow implemented through Task 13; Android personnel work update UI pending
 
 - [x] GESU can schedule and assign personnel through the backend API and Android UI.
 - [x] Personnel can view assigned scheduled tasks.
-- [ ] Personnel can update work and materials.
-- [ ] Requests can reach completed status.
+- [x] Personnel can update work and materials through the backend API.
+- [x] Requests can reach completed status through the backend API.
 
 ### Checkpoint 5: MVP Completion
 

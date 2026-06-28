@@ -56,5 +56,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'role:personnel'])->prefix('personnel')->group(function (): void {
         Route::get('/tasks', [PersonnelTaskController::class, 'index']);
+        Route::patch('/tasks/{maintenanceRequest}/start', [PersonnelTaskController::class, 'start']);
+        Route::post('/tasks/{maintenanceRequest}/work-updates', [PersonnelTaskController::class, 'storeWorkUpdate']);
+        Route::patch('/tasks/{maintenanceRequest}/complete', [PersonnelTaskController::class, 'complete']);
     });
 });

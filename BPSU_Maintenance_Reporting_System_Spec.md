@@ -1473,6 +1473,32 @@ Result:
 - Android debug build passed.
 - Manual GESU-to-personnel assignment flow remains pending on a physical device.
 
+#### Completed Task 13: Backend Work Updates, Materials, and Completion
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added personnel-only work lifecycle endpoints:
+  - `PATCH /api/v1/personnel/tasks/{maintenanceRequest}/start`
+  - `POST /api/v1/personnel/tasks/{maintenanceRequest}/work-updates`
+  - `PATCH /api/v1/personnel/tasks/{maintenanceRequest}/complete`
+- Added Eloquent models for `work_updates` and `materials_used`.
+- Assigned personnel can move scheduled work to `in_progress`.
+- Assigned personnel can record action taken, remarks, and materials used.
+- Completing work requires at least one recorded action taken.
+- Completion moves requests to `completed`, stores `completion_date`, and creates a status log.
+- Personnel cannot update tasks assigned to another user.
+
+Verification:
+```bash
+php artisan test --compact --filter=WorkUpdateApiTest
+php artisan test --compact
+```
+
+Result:
+- Backend tests passed: 30 tests, 129 assertions.
+- Personnel start, work update, material recording, completion, and assignment protection are verified.
+
 ---
 
 ### Task 1: Create project structure
