@@ -364,7 +364,10 @@ private fun AdminUserForm(
         // Role selector
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Role *", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 roles.forEach { role ->
                     FilterChip(
                         selected = selectedRole == role,
