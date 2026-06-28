@@ -1654,6 +1654,31 @@ Result:
 
 ---
 
+#### Completed Task 18: Android Navigation Foundation and Role Labels
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added an Android `AppScreen` navigation state model for role home screens and first-level child workflow screens.
+- Updated Android role display labels to Requester, Maintenance Coordinator, Technician, and Admin while keeping backend role codes unchanged.
+- Updated login preview role buttons to use the approved display labels without clipping long labels.
+- Added role home screens with clear action buttons for each role.
+- Added shared screen header behavior with child-screen Back navigation to the role home.
+- Reused existing workflow panels under child screens so Task 18 stays focused on navigation foundation before the dedicated-screen splits in Tasks 19-22.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build passed.
+- Manual physical-device navigation smoke test remains pending.
+
+---
+
 ### Task 1: Create project structure
 
 Acceptance:

@@ -7,10 +7,27 @@ import org.junit.Test
 class AppShellStateTest {
     @Test
     fun roleDashboardTitle_returnsExpectedRoleLabels() {
-        assertEquals("PIC / Office Representative", roleDashboardTitle(UserRole.PIC))
-        assertEquals("GESU Staff / Foreman", roleDashboardTitle(UserRole.GESU))
-        assertEquals("Maintenance Personnel", roleDashboardTitle(UserRole.PERSONNEL))
-        assertEquals("System Admin", roleDashboardTitle(UserRole.ADMIN))
+        assertEquals("Requester", roleDashboardTitle(UserRole.PIC))
+        assertEquals("Maintenance Coordinator", roleDashboardTitle(UserRole.GESU))
+        assertEquals("Technician", roleDashboardTitle(UserRole.PERSONNEL))
+        assertEquals("Admin", roleDashboardTitle(UserRole.ADMIN))
+    }
+
+    @Test
+    fun roleHomeScreen_returnsExpectedHomeRoute() {
+        assertEquals(AppScreen.RequesterHome, roleHomeScreen(UserRole.PIC))
+        assertEquals(AppScreen.CoordinatorHome, roleHomeScreen(UserRole.GESU))
+        assertEquals(AppScreen.TechnicianHome, roleHomeScreen(UserRole.PERSONNEL))
+        assertEquals(AppScreen.AdminHome, roleHomeScreen(UserRole.ADMIN))
+    }
+
+    @Test
+    fun parentScreen_returnsRoleHomeForChildRoutes() {
+        assertEquals(AppScreen.RequesterHome, parentScreen(AppScreen.RequesterNewRequest))
+        assertEquals(AppScreen.CoordinatorHome, parentScreen(AppScreen.CoordinatorQueue))
+        assertEquals(AppScreen.TechnicianHome, parentScreen(AppScreen.TechnicianTasks))
+        assertEquals(AppScreen.AdminHome, parentScreen(AppScreen.AdminReports))
+        assertEquals(null, parentScreen(AppScreen.AdminHome))
     }
 
     @Test

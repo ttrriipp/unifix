@@ -11,12 +11,26 @@ enum class UserRole {
     ADMIN,
 }
 
+enum class AppScreen {
+    RequesterHome,
+    RequesterNewRequest,
+    RequesterRequests,
+    RequesterFeedback,
+    CoordinatorHome,
+    CoordinatorQueue,
+    CoordinatorReports,
+    TechnicianHome,
+    TechnicianTasks,
+    AdminHome,
+    AdminReports,
+}
+
 fun roleDashboardTitle(role: UserRole): String {
     return when (role) {
-        UserRole.PIC -> "PIC / Office Representative"
-        UserRole.GESU -> "GESU Staff / Foreman"
-        UserRole.PERSONNEL -> "Maintenance Personnel"
-        UserRole.ADMIN -> "System Admin"
+        UserRole.PIC -> "Requester"
+        UserRole.GESU -> "Maintenance Coordinator"
+        UserRole.PERSONNEL -> "Technician"
+        UserRole.ADMIN -> "Admin"
     }
 }
 
@@ -26,5 +40,30 @@ fun roleDashboardSubtitle(role: UserRole): String {
         UserRole.GESU -> "Assess, prioritize, schedule, and assign maintenance work."
         UserRole.PERSONNEL -> "View assigned tasks and record work updates."
         UserRole.ADMIN -> "Manage users, master data, and system reports."
+    }
+}
+
+fun roleHomeScreen(role: UserRole): AppScreen {
+    return when (role) {
+        UserRole.PIC -> AppScreen.RequesterHome
+        UserRole.GESU -> AppScreen.CoordinatorHome
+        UserRole.PERSONNEL -> AppScreen.TechnicianHome
+        UserRole.ADMIN -> AppScreen.AdminHome
+    }
+}
+
+fun parentScreen(screen: AppScreen): AppScreen? {
+    return when (screen) {
+        AppScreen.RequesterNewRequest,
+        AppScreen.RequesterRequests,
+        AppScreen.RequesterFeedback -> AppScreen.RequesterHome
+        AppScreen.CoordinatorQueue,
+        AppScreen.CoordinatorReports -> AppScreen.CoordinatorHome
+        AppScreen.TechnicianTasks -> AppScreen.TechnicianHome
+        AppScreen.AdminReports -> AppScreen.AdminHome
+        AppScreen.RequesterHome,
+        AppScreen.CoordinatorHome,
+        AppScreen.TechnicianHome,
+        AppScreen.AdminHome -> null
     }
 }

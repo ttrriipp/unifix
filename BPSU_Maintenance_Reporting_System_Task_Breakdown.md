@@ -513,23 +513,24 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 18: Android Navigation Foundation and Role Labels
 
-**Status:** Pending
+**Status:** Completed
+**Commit:** Pending implementation commit
 
 **Description:** Replace the one-page dashboard shell with a small in-app navigation model, shared app bar/header, role home entry points, and approved display labels while keeping backend role codes unchanged.
 
 **Acceptance criteria:**
-- [ ] Backend role codes still use `pic`, `gesu`, `personnel`, and `admin`.
-- [ ] Android displays `Requester`, `Maintenance Coordinator`, `Technician`, and `Admin`.
-- [ ] Signed-in and preview users land on role home screens instead of a long stacked dashboard.
-- [ ] Users can navigate back from child screens to the role home.
+- [x] Backend role codes still use `pic`, `gesu`, `personnel`, and `admin`.
+- [x] Android displays `Requester`, `Maintenance Coordinator`, `Technician`, and `Admin`.
+- [x] Signed-in and preview users land on role home screens instead of a long stacked dashboard.
+- [x] Users can navigate back from child screens to the role home.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual login/preview role navigation smoke test.
 
 **Dependencies:** Tasks 4-17
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -689,12 +690,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 6: Post-MVP Android UX Navigation
 
-**Status:** Approved; implementation pending
+**Status:** Navigation foundation implemented through Task 18; role-specific dedicated screens pending
 
-- [ ] Role labels use Requester, Maintenance Coordinator, Technician, and Admin across Android UI.
-- [ ] Each role has a dedicated home screen.
+- [x] Role labels use Requester, Maintenance Coordinator, Technician, and Admin across Android UI.
+- [x] Each role has a dedicated home screen.
 - [ ] Core workflows use dedicated screens instead of one long dashboard.
-- [ ] Android unit tests and debug build pass after each UX slice.
+- [x] Android unit tests and debug build pass after Task 18.
 - [ ] Full physical-device role walkthrough passes after Task 23.
 
 ---
