@@ -340,8 +340,33 @@ private fun DashboardScreen(
     modifier: Modifier = Modifier,
 ) {
     var currentScreen by rememberSaveable(role) { mutableStateOf(roleHomeScreen(role)) }
+    var showSignOutDialog by rememberSaveable { mutableStateOf(false) }
     val navItems = bottomNavItems(role)
     val showBottomNav = navItems.size > 1
+
+    // Sign-out confirmation dialog
+    if (showSignOutDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showSignOutDialog = false },
+            title = { Text("Sign out") },
+            text = { Text("Are you sure you want to sign out?") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showSignOutDialog = false
+                        onSignOut()
+                    },
+                ) {
+                    Text("Sign out")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -368,11 +393,6 @@ private fun DashboardScreen(
                                 .size(32.dp),
                             contentScale = ContentScale.Fit,
                         )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onSignOut) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = "Sign out")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -420,7 +440,11 @@ private fun DashboardScreen(
         ) {
             // Welcome card on home screens
             if (isHomeScreen(currentScreen)) {
-                WelcomeCard(role = role, session = session)
+                WelcomeCard(
+                    role = role,
+                    session = session,
+                    onSignOutClick = { showSignOutDialog = true },
+                )
             }
 
             RoleScreenContent(
@@ -435,16 +459,15 @@ private fun DashboardScreen(
 }
 
 @Composable
-private fun WelcomeCard(role: UserRole, session: AuthSession?) {
+private fun WelcomeCard(role: UserRole, session: AuthSession?, onSignOutClick: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Surface(
                 shape = CircleShape,
@@ -460,7 +483,11 @@ private fun WelcomeCard(role: UserRole, session: AuthSession?) {
                     )
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Spacer(Modifier.width(12.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
                     text = session?.user?.name ?: "Preview Mode",
                     style = MaterialTheme.typography.titleSmall,
@@ -471,6 +498,15 @@ private fun WelcomeCard(role: UserRole, session: AuthSession?) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            TextButton(onClick = onSignOutClick) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Logout,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text("Sign out", style = MaterialTheme.typography.labelMedium)
             }
         }
     }
