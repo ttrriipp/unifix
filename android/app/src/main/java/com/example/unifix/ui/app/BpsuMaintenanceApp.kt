@@ -38,12 +38,17 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.RateReview
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,9 +77,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.unifix.R
 import com.example.unifix.data.auth.AuthApiClient
 import com.example.unifix.data.auth.AuthSession
@@ -142,22 +150,32 @@ private fun LoginScreen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.03f)),
         ) {
-            Spacer(Modifier.height(16.dp))
-            LoginHeader()
-            LoginForm(
-                isSigningIn = isSigningIn,
-                signInError = signInError,
-                onLogin = onLogin,
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Spacer(Modifier.height(48.dp))
+                LoginHeader()
+                Spacer(Modifier.height(32.dp))
+                LoginForm(
+                    isSigningIn = isSigningIn,
+                    signInError = signInError,
+                    onLogin = onLogin,
+                )
+                Spacer(Modifier.height(32.dp))
+                LoginFooter()
+                Spacer(Modifier.height(48.dp))
+            }
         }
     }
 }
@@ -166,29 +184,38 @@ private fun LoginScreen(
 private fun LoginHeader() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.bpsu_logo),
-            contentDescription = "Bataan Peninsula State University seal",
-            modifier = Modifier.size(80.dp),
-            contentScale = ContentScale.Fit,
-        )
+        // Logo with subtle container
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 4.dp,
+            modifier = Modifier.size(100.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(id = R.drawable.bpsu_logo),
+                    contentDescription = "Bataan Peninsula State University seal",
+                    modifier = Modifier.size(72.dp),
+                    contentScale = ContentScale.Fit,
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
         Text(
             text = "BPSU Main Campus",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
         )
         Text(
-            text = "Maintenance Reporting",
+            text = "Maintenance\nReporting System",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "Sign in to submit and track maintenance requests",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            lineHeight = 32.sp,
         )
     }
 }
@@ -201,28 +228,37 @@ private fun LoginForm(
 ) {
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     val canSignIn = login.isNotBlank() && password.isNotBlank() && !isSigningIn
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
+        shadowElevation = 3.dp,
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Text(
-                text = "Sign in",
-                style = MaterialTheme.typography.titleLarge,
+                text = "Sign in to your account",
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             OutlinedTextField(
                 value = login,
                 onValueChange = { login = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Username, Employee ID, or Email") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.Person,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
             )
@@ -231,8 +267,24 @@ private fun LoginForm(
                 onValueChange = { password = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Password") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.Lock,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                },
                 singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 shape = MaterialTheme.shapes.medium,
             )
             AnimatedVisibility(visible = signInError != null) {
@@ -244,17 +296,36 @@ private fun LoginForm(
                 onClick = { onLogin(login.trim(), password) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
+                    .height(52.dp),
                 enabled = canSignIn,
                 shape = MaterialTheme.shapes.medium,
             ) {
+                if (isSigningIn) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                }
                 Text(
                     text = if (isSigningIn) "Signing in…" else "Sign in",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
     }
+}
+
+@Composable
+private fun LoginFooter() {
+    Text(
+        text = "General Services Unit • BPSU Main Campus",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 // ─── Dashboard Screen ────────────────────────────────────────────────────────
