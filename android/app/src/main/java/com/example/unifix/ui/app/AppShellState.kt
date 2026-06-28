@@ -1,6 +1,8 @@
 package com.example.unifix.ui.app
 
-const val DefaultApiBaseUrl = "http://192.168.254.100:8000/api/v1"
+import com.example.unifix.BuildConfig
+
+val DefaultApiBaseUrl: String = BuildConfig.DEFAULT_API_BASE_URL
 
 enum class UserRole {
     PIC,
