@@ -1549,6 +1549,35 @@ Result:
 - Backend tests passed: 35 tests, 148 assertions.
 - PIC confirmation, reopening, feedback persistence, report filtering, and report role protection are verified.
 
+#### Completed Task 16: Android Feedback and Reports Screens
+
+Completed on: June 28, 2026
+
+Implemented:
+- Added a PIC request tracking API load path so signed-in PIC users can retrieve their own submitted and completed requests.
+- Added Android feedback models, validation, JSON payload generation, and response parsing for confirmation and reopening.
+- Added PIC feedback UI for completed requests with rating, remarks, confirm, and reopen actions.
+- Added Android report models, report filter query generation, and report response parsing for action taken, materials, and feedback.
+- Added GESU/Admin report screens with date, office, category, status, priority, and personnel filters.
+- Added report rows showing request number, office, category, status, priority, dates, personnel, action taken, materials, and feedback when available.
+- Matched the BPSU style reference with compact red headers, white work surfaces, gray status bands, and dense form controls.
+
+Implementation note:
+- The Android feedback flow required a small backend support endpoint, `GET /api/v1/requests`, so PIC users can load their own requests after login rather than relying only on in-session submissions.
+
+Verification:
+```bash
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+php artisan test --compact
+```
+
+Result:
+- Android unit tests passed.
+- Android debug build passed.
+- Backend tests passed: 36 tests, 153 assertions.
+- Manual submit-to-report end-to-end flow remains pending on a physical device.
+
 ---
 
 ### Task 1: Create project structure

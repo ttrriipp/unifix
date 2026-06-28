@@ -4,7 +4,7 @@
 **Updated:** June 28, 2026  
 **Backend decision:** Laravel API + MySQL + Laravel Sanctum bearer tokens  
 **SMS decision:** Log-first SMS templates before provider integration  
-**Current status:** Tasks 1-15 completed and committed
+**Current status:** Tasks 1-16 completed and committed
 
 ---
 
@@ -85,12 +85,16 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
   Commit: `7a50cd0` - `Add backend feedback and reports`
   Verification: `php artisan test --compact --filter=FeedbackReportsApiTest`, `php artisan test --compact`
 
+- [x] Task 16: Android Feedback and Reports Screens
+  Commit: Pending current Task 16 implementation commit
+  Verification: `.\gradlew.bat :app:testDebugUnitTest`, `.\gradlew.bat :app:assembleDebug`, `php artisan test --compact`
+
 ### Current Verification Baseline
 
 - Backend full suite: `php artisan test --compact`
 - Android unit tests: `.\gradlew.bat :app:testDebugUnitTest`
 - Android debug build: `.\gradlew.bat :app:assembleDebug`
-- Latest backend verified result: 35 tests passed, 148 assertions
+- Latest backend verified result: 36 tests passed, 153 assertions
 
 ---
 
@@ -453,22 +457,23 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ## Task 16: Android Feedback and Reports Screens
 
-**Status:** Pending
+**Status:** Completed  
+**Commit:** Pending current Task 16 implementation commit
 
 **Description:** Build PIC feedback/confirmation screens and basic filtered reports for GESU/Admin.
 
 **Acceptance criteria:**
-- [ ] PIC can confirm, rate, remark, or reopen completed work.
-- [ ] GESU/Admin can filter report data.
-- [ ] Report rows include request number, office, category, status, priority, dates, personnel, action taken, materials, and feedback when available.
+- [x] PIC can confirm, rate, remark, or reopen completed work.
+- [x] GESU/Admin can filter report data.
+- [x] Report rows include request number, office, category, status, priority, dates, personnel, action taken, materials, and feedback when available.
 
 **Verification:**
-- [ ] `.\gradlew.bat :app:testDebugUnitTest`
-- [ ] `.\gradlew.bat :app:assembleDebug`
+- [x] `.\gradlew.bat :app:testDebugUnitTest`
+- [x] `.\gradlew.bat :app:assembleDebug`
 - [ ] Manual submit-to-report end-to-end flow.
 
 **Dependencies:** Tasks 14-15  
-**Estimated scope:** Medium
+**Estimated scope:** Completed
 
 ---
 
@@ -535,12 +540,12 @@ The Android app remains the only user-facing MVP client. The Laravel backend pro
 
 ### Checkpoint 5: MVP Completion
 
-**Status:** Backend feedback and reports implemented through Task 15; Android UI and SMS log slice pending
+**Status:** Feedback and report UI implemented through Task 16; SMS log slice pending
 
-- [x] PIC can confirm or reopen completed requests through the backend API.
-- [x] Reports can be filtered by MVP criteria through the backend API.
+- [x] PIC can confirm or reopen completed requests through the backend API and Android UI.
+- [x] Reports can be filtered by MVP criteria through the backend API and Android UI.
 - [ ] SMS logs are created for major events.
-- [ ] Backend and Android verification commands pass.
+- [x] Backend and Android verification commands pass for Task 16.
 
 ---
 

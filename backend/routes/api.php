@@ -50,6 +50,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'role:pic'])->group(function (): void {
+        Route::get('/requests', [MaintenanceRequestController::class, 'index']);
         Route::post('/requests', [MaintenanceRequestController::class, 'store']);
     });
 

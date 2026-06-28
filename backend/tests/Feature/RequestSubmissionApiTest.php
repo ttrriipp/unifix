@@ -11,15 +11,18 @@ function createRequestSubmissionUser(string $roleName, array $attributes = []): 
 {
     $now = now();
 
-    $roleId = DB::table('roles')->insertGetId([
-        'name' => $roleName,
-        'description' => ucfirst($roleName).' role',
-        'created_at' => $now,
-        'updated_at' => $now,
-    ]);
+    $roleId = DB::table('roles')->where('name', $roleName)->value('id');
+    if ($roleId === null) {
+        $roleId = DB::table('roles')->insertGetId([
+            'name' => $roleName,
+            'description' => ucfirst($roleName).' role',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+    }
 
     $officeId = DB::table('offices')->insertGetId([
-        'name' => ucfirst($roleName).' Office',
+        'name' => ucfirst($roleName).' Office '.($attributes['username'] ?? uniqid()),
         'building' => 'Main Campus',
         'contact_person' => ucfirst($roleName).' Contact',
         'contact_number' => '09000000000',
@@ -112,6 +115,67 @@ test('non pic users cannot submit maintenance requests', function () {
     $this->withToken($token)
         ->postJson('/api/v1/requests', [])
         ->assertForbidden();
+});
+
+test('pic users can list their own maintenance requests for tracking and feedback', function () {
+    $pic = createRequestSubmissionUser('pic');
+    $otherPic = createRequestSubmissionUser('pic', [
+        'employee_id' => 'PIC-REQUEST-OTHER',
+        'username' => 'pic-request-other',
+        'email' => 'pic-request-other@example.test',
+    ]);
+    $categoryId = DB::table('categories')->insertGetId([
+        'name' => 'Electrical',
+        'description' => null,
+        'status' => 'active',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    DB::table('maintenance_requests')->insert([
+        [
+            'request_number' => 'MR-2026-PIC-001',
+            'office_id' => $pic->office_id,
+            'requested_by_user_id' => $pic->id,
+            'category_id' => $categoryId,
+            'location_building' => 'CEA Building',
+            'room_area' => 'Room 201',
+            'description' => 'Light fixture is flickering.',
+            'urgency_level' => 'normal',
+            'priority_level' => 'high',
+            'current_status' => 'completed',
+            'contact_person' => 'Office PIC',
+            'contact_number' => '09170000001',
+            'completion_date' => '2026-06-28 11:00:00',
+            'created_at' => '2026-06-28 08:00:00',
+            'updated_at' => '2026-06-28 11:00:00',
+        ],
+        [
+            'request_number' => 'MR-2026-PIC-002',
+            'office_id' => $otherPic->office_id,
+            'requested_by_user_id' => $otherPic->id,
+            'category_id' => $categoryId,
+            'location_building' => 'Main Building',
+            'room_area' => 'Lobby',
+            'description' => 'Unrelated request.',
+            'urgency_level' => 'low',
+            'priority_level' => null,
+            'current_status' => 'submitted',
+            'contact_person' => 'Other PIC',
+            'contact_number' => '09170000002',
+            'completion_date' => null,
+            'created_at' => '2026-06-28 09:00:00',
+            'updated_at' => '2026-06-28 09:00:00',
+        ],
+    ]);
+    $token = $pic->createToken('test-device')->plainTextToken;
+
+    $this->withToken($token)
+        ->getJson('/api/v1/requests')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.request_number', 'MR-2026-PIC-001')
+        ->assertJsonPath('data.0.current_status', 'completed')
+        ->assertJsonPath('data.0.completion_date', '2026-06-28T11:00:00.000000Z');
 });
 
 test('request submission validates required fields', function () {

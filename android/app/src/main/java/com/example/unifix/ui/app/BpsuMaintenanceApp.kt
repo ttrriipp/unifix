@@ -382,10 +382,21 @@ private fun DashboardShell(
                 session = session,
                 maintenanceRequestApiClient = maintenanceRequestApiClient,
             )
+            ReportsPanel(
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+            )
         }
 
         if (role == UserRole.PERSONNEL) {
             PersonnelTasksPanel(
+                session = session,
+                maintenanceRequestApiClient = maintenanceRequestApiClient,
+            )
+        }
+
+        if (role == UserRole.ADMIN) {
+            ReportsPanel(
                 session = session,
                 maintenanceRequestApiClient = maintenanceRequestApiClient,
             )

@@ -12,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,11 +44,17 @@ internal fun EmptyRequestList() {
 }
 
 @Composable
-internal fun RecentRequestRow(request: MaintenanceRequestSummary) {
+internal fun RecentRequestRow(
+    request: MaintenanceRequestSummary,
+    isSelected: Boolean = false,
+    onSelect: (() -> Unit)? = null,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
@@ -81,6 +88,14 @@ internal fun RecentRequestRow(request: MaintenanceRequestSummary) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (onSelect != null) {
+                TextButton(
+                    onClick = onSelect,
+                    enabled = request.currentStatus == "completed",
+                ) {
+                    Text(if (isSelected) "Selected" else "Give Feedback")
+                }
+            }
         }
     }
 }

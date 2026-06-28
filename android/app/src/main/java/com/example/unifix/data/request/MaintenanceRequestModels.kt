@@ -43,6 +43,7 @@ data class MaintenanceRequestSummary(
     val currentStatus: String,
     val contactPerson: String,
     val contactNumber: String,
+    val completionDate: String? = null,
 )
 
 data class GesuQueueItem(
@@ -107,6 +108,63 @@ data class WorkUpdateDraft(
     val actionTaken: String = "",
     val remarks: String = "",
     val materials: List<MaterialDraft> = emptyList(),
+)
+
+data class FeedbackDraft(
+    val isSatisfactory: Boolean,
+    val rating: Int? = null,
+    val remarks: String = "",
+)
+
+data class FeedbackResult(
+    val requestId: Long,
+    val requestNumber: String,
+    val currentStatus: String,
+    val isSatisfactory: Boolean,
+    val rating: Int?,
+    val remarks: String?,
+)
+
+data class ReportFilters(
+    val dateFrom: String = "",
+    val dateTo: String = "",
+    val officeId: String = "",
+    val categoryId: String = "",
+    val status: String = "",
+    val priority: String = "",
+    val personnelId: String = "",
+)
+
+data class ReportMaterial(
+    val materialName: String,
+    val quantity: Double,
+    val unit: String,
+    val remarks: String?,
+)
+
+data class ReportFeedback(
+    val isSatisfactory: Boolean,
+    val rating: Int?,
+    val remarks: String?,
+)
+
+data class ReportItem(
+    val id: Long,
+    val requestNumber: String,
+    val office: String?,
+    val category: String?,
+    val assignedTo: String?,
+    val locationBuilding: String,
+    val roomArea: String,
+    val description: String,
+    val status: String,
+    val priority: String?,
+    val createdAt: String?,
+    val scheduledAt: String?,
+    val completionDate: String?,
+    val actionTaken: String,
+    val materials: List<ReportMaterial>,
+    val feedback: ReportFeedback?,
 )
 
 fun MaintenanceRequestDraft.validationErrors(): List<String> {
@@ -181,6 +239,41 @@ fun WorkUpdateDraft.toJson(): String {
     """.trimIndent()
 }
 
+fun FeedbackDraft.validationErrors(): List<String> {
+    return buildList {
+        if (rating == null) add("Rating is required.")
+        if (rating != null && rating !in 1..5) add("Rating must be from 1 to 5.")
+        if (!isSatisfactory && remarks.isBlank()) add("Remarks are required when reopening work.")
+    }
+}
+
+fun FeedbackDraft.toJson(): String {
+    val ratingValue = rating ?: 0
+
+    return """
+        {
+          "rating": $ratingValue,
+          "remarks": "${remarks.trim().escapeJson()}"
+        }
+    """.trimIndent()
+}
+
+fun ReportFilters.toQueryString(): String {
+    val values = listOf(
+        "date_from" to dateFrom,
+        "date_to" to dateTo,
+        "office_id" to officeId,
+        "category_id" to categoryId,
+        "status" to status,
+        "priority" to priority,
+        "personnel_id" to personnelId,
+    ).mapNotNull { (key, value) ->
+        value.trim().takeIf { it.isNotBlank() }?.let { "$key=${it.urlEncode()}" }
+    }
+
+    return values.takeIf { it.isNotEmpty() }?.joinToString(prefix = "?", separator = "&").orEmpty()
+}
+
 fun MaintenanceRequestDraft.toJson(): String {
     val preferredScheduleLine = preferredSchedule.trim().takeIf { it.isNotBlank() }?.let {
         """"preferred_schedule": "${it.escapeJson()}","""
@@ -218,19 +311,7 @@ fun parseMasterDataResponses(officesJson: String, categoriesJson: String): Resul
 }
 
 fun parseSubmittedRequestResponse(json: String): Result<MaintenanceRequestSummary> = runCatching {
-    MaintenanceRequestSummary(
-        id = requiredJsonLong(json, "id"),
-        requestNumber = requiredJsonString(json, "request_number"),
-        officeId = requiredJsonLong(json, "office_id"),
-        categoryId = requiredJsonLong(json, "category_id"),
-        locationBuilding = requiredJsonString(json, "location_building"),
-        roomArea = requiredJsonString(json, "room_area"),
-        description = requiredJsonString(json, "description"),
-        urgencyLevel = requiredJsonString(json, "urgency_level"),
-        currentStatus = requiredJsonString(json, "current_status"),
-        contactPerson = requiredJsonString(json, "contact_person"),
-        contactNumber = requiredJsonString(json, "contact_number"),
-    )
+    parsePicRequestItem(json.substringAfter("\"data\""))
 }
 
 fun parseGesuQueueResponse(json: String): Result<List<GesuQueueItem>> = runCatching {
@@ -262,6 +343,45 @@ fun parsePersonnelTasksResponse(json: String): Result<List<PersonnelTaskItem>> =
 
 fun parsePersonnelTaskResponse(json: String): Result<PersonnelTaskItem> = runCatching {
     parsePersonnelTaskItem(json.substringAfter("\"data\""))
+}
+
+fun parsePicRequestsResponse(json: String): Result<List<MaintenanceRequestSummary>> = runCatching {
+    jsonObjects(json).map { item -> parsePicRequestItem(item) }
+}
+
+fun parseFeedbackResponse(json: String): Result<FeedbackResult> = runCatching {
+    val data = json.substringAfter("\"data\"")
+    val feedback = data.substringAfter("\"feedback\"")
+
+    FeedbackResult(
+        requestId = requiredJsonLong(data, "id"),
+        requestNumber = requiredJsonString(data, "request_number"),
+        currentStatus = requiredJsonString(data, "current_status"),
+        isSatisfactory = requiredJsonBoolean(feedback, "is_satisfactory"),
+        rating = optionalJsonInt(feedback, "rating"),
+        remarks = optionalJsonString(feedback, "remarks"),
+    )
+}
+
+fun parseReportResponse(json: String): Result<List<ReportItem>> = runCatching {
+    jsonObjects(json).map { item -> parseReportItem(item) }
+}
+
+private fun parsePicRequestItem(json: String): MaintenanceRequestSummary {
+    return MaintenanceRequestSummary(
+        id = requiredJsonLong(json, "id"),
+        requestNumber = requiredJsonString(json, "request_number"),
+        officeId = requiredJsonLong(json, "office_id"),
+        categoryId = requiredJsonLong(json, "category_id"),
+        locationBuilding = requiredJsonString(json, "location_building"),
+        roomArea = requiredJsonString(json, "room_area"),
+        description = requiredJsonString(json, "description"),
+        urgencyLevel = requiredJsonString(json, "urgency_level"),
+        currentStatus = requiredJsonString(json, "current_status"),
+        contactPerson = requiredJsonString(json, "contact_person"),
+        contactNumber = requiredJsonString(json, "contact_number"),
+        completionDate = optionalJsonString(json, "completion_date"),
+    )
 }
 
 private fun parseOfficeOptions(json: String): List<OfficeOption> {
@@ -321,12 +441,84 @@ private fun parsePersonnelTaskItem(json: String): PersonnelTaskItem {
     )
 }
 
+private fun parseReportItem(json: String): ReportItem {
+    val materialsJson = json.substringAfter("\"materials\"", "")
+    val feedbackJson = json.substringAfter("\"feedback\"", "")
+
+    return ReportItem(
+        id = requiredJsonLong(json, "id"),
+        requestNumber = requiredJsonString(json, "request_number"),
+        office = optionalJsonString(json, "office"),
+        category = optionalJsonString(json, "category"),
+        assignedTo = optionalJsonString(json, "assigned_to"),
+        locationBuilding = requiredJsonString(json, "location_building"),
+        roomArea = requiredJsonString(json, "room_area"),
+        description = requiredJsonString(json, "description"),
+        status = requiredJsonString(json, "status"),
+        priority = optionalJsonString(json, "priority"),
+        createdAt = optionalJsonString(json, "created_at"),
+        scheduledAt = optionalJsonString(json, "scheduled_at"),
+        completionDate = optionalJsonString(json, "completion_date"),
+        actionTaken = optionalJsonString(json, "action_taken").orEmpty(),
+        materials = jsonObjects(materialsJson).map { material ->
+            ReportMaterial(
+                materialName = requiredJsonString(material, "material_name"),
+                quantity = optionalJsonDouble(material, "quantity") ?: 0.0,
+                unit = requiredJsonString(material, "unit"),
+                remarks = optionalJsonString(material, "remarks"),
+            )
+        },
+        feedback = if (feedbackJson.trimStart().startsWith(": null")) {
+            null
+        } else {
+            ReportFeedback(
+                isSatisfactory = requiredJsonBoolean(feedbackJson, "is_satisfactory"),
+                rating = optionalJsonInt(feedbackJson, "rating"),
+                remarks = optionalJsonString(feedbackJson, "remarks"),
+            )
+        },
+    )
+}
+
 private fun jsonObjects(json: String): List<String> {
-    return Regex("""\{[^{}]*\}""")
-        .findAll(json.substringAfter("\"data\""))
-        .map { it.value }
-        .filter { it.contains("\"id\"") }
-        .toList()
+    val source = json.substringAfter("\"data\"", json)
+    val objects = mutableListOf<String>()
+    var depth = 0
+    var start = -1
+    var inString = false
+    var isEscaped = false
+
+    source.forEachIndexed { index, char ->
+        if (isEscaped) {
+            isEscaped = false
+            return@forEachIndexed
+        }
+        if (char == '\\' && inString) {
+            isEscaped = true
+            return@forEachIndexed
+        }
+        if (char == '"') {
+            inString = !inString
+            return@forEachIndexed
+        }
+        if (inString) return@forEachIndexed
+
+        when (char) {
+            '{' -> {
+                if (depth == 0) start = index
+                depth += 1
+            }
+            '}' -> {
+                depth -= 1
+                if (depth == 0 && start >= 0) {
+                    objects.add(source.substring(start, index + 1))
+                    start = -1
+                }
+            }
+        }
+    }
+
+    return objects.filter { it.contains("\"id\"") || it.contains("\"material_name\"") }
 }
 
 private fun requiredJsonString(json: String, key: String): String {
@@ -350,6 +542,26 @@ private fun optionalJsonLong(json: String, key: String): Long? {
     return pattern.find(json)?.groupValues?.get(1)?.toLong()
 }
 
+private fun optionalJsonInt(json: String, key: String): Int? {
+    val pattern = Regex(""""$key"\s*:\s*(\d+)""")
+    return pattern.find(json)?.groupValues?.get(1)?.toInt()
+}
+
+private fun optionalJsonDouble(json: String, key: String): Double? {
+    val pattern = Regex(""""$key"\s*:\s*(\d+(?:\.\d+)?)""")
+    return pattern.find(json)?.groupValues?.get(1)?.toDouble()
+}
+
+private fun requiredJsonBoolean(json: String, key: String): Boolean {
+    val pattern = Regex(""""$key"\s*:\s*(true|false)""")
+    return pattern.find(json)?.groupValues?.get(1)?.toBooleanStrict()
+        ?: error("Missing JSON boolean: $key")
+}
+
 private fun String.escapeJson(): String {
     return replace("\\", "\\\\").replace("\"", "\\\"")
+}
+
+private fun String.urlEncode(): String {
+    return java.net.URLEncoder.encode(this, Charsets.UTF_8.name())
 }

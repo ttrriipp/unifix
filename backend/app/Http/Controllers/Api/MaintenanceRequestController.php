@@ -13,6 +13,18 @@ use Illuminate\Validation\Rule;
 
 class MaintenanceRequestController extends Controller
 {
+    public function index(Request $request)
+    {
+        $requests = MaintenanceRequest::query()
+            ->where('requested_by_user_id', $request->user()->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json([
+            'data' => $requests->map(fn (MaintenanceRequest $maintenanceRequest): array => $this->requestPayload($maintenanceRequest)),
+        ]);
+    }
+
     public function store(Request $request)
     {
         $user = $request->user();
@@ -110,6 +122,7 @@ class MaintenanceRequestController extends Controller
             'current_status' => $maintenanceRequest->current_status,
             'photo_path' => $maintenanceRequest->photo_path,
             'preferred_schedule' => $maintenanceRequest->preferred_schedule?->toISOString(),
+            'completion_date' => $maintenanceRequest->completion_date?->toISOString(),
             'contact_person' => $maintenanceRequest->contact_person,
             'contact_number' => $maintenanceRequest->contact_number,
             'additional_remarks' => $maintenanceRequest->additional_remarks,

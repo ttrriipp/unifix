@@ -10,6 +10,9 @@ import kotlinx.coroutines.withContext
 interface MaintenanceRequestApiClient {
     suspend fun loadMasterData(token: String): Result<RequestMasterData>
     suspend fun submitRequest(token: String, draft: MaintenanceRequestDraft): Result<MaintenanceRequestSummary>
+    suspend fun loadPicRequests(token: String): Result<List<MaintenanceRequestSummary>>
+    suspend fun confirmRequest(token: String, requestId: Long, draft: FeedbackDraft): Result<FeedbackResult>
+    suspend fun reopenRequest(token: String, requestId: Long, draft: FeedbackDraft): Result<FeedbackResult>
     suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>>
     suspend fun loadPersonnelOptions(token: String): Result<List<PersonnelOption>>
     suspend fun receiveRequest(token: String, requestId: Long): Result<GesuQueueItem>
@@ -19,6 +22,7 @@ interface MaintenanceRequestApiClient {
     suspend fun startPersonnelTask(token: String, requestId: Long, remarks: String): Result<PersonnelTaskItem>
     suspend fun submitWorkUpdate(token: String, requestId: Long, draft: WorkUpdateDraft): Result<WorkUpdateDraft>
     suspend fun completePersonnelTask(token: String, requestId: Long, remarks: String): Result<PersonnelTaskItem>
+    suspend fun loadReports(token: String, filters: ReportFilters): Result<List<ReportItem>>
 }
 
 class HttpMaintenanceRequestApiClient(
@@ -54,6 +58,40 @@ class HttpMaintenanceRequestApiClient(
                 parseSubmittedRequestResponse(readJson(connection, "Unable to submit request.")).getOrThrow()
             }
         }
+    }
+
+    override suspend fun loadPicRequests(token: String): Result<List<MaintenanceRequestSummary>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                parsePicRequestsResponse(getJson("$baseUrl/requests", token)).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun confirmRequest(
+        token: String,
+        requestId: Long,
+        draft: FeedbackDraft,
+    ): Result<FeedbackResult> {
+        return submitFeedback(
+            token = token,
+            url = "$baseUrl/pic/requests/$requestId/confirm",
+            draft = draft,
+            fallbackMessage = "Unable to confirm completed work.",
+        )
+    }
+
+    override suspend fun reopenRequest(
+        token: String,
+        requestId: Long,
+        draft: FeedbackDraft,
+    ): Result<FeedbackResult> {
+        return submitFeedback(
+            token = token,
+            url = "$baseUrl/pic/requests/$requestId/reopen",
+            draft = draft,
+            fallbackMessage = "Unable to reopen completed work.",
+        )
     }
 
     override suspend fun loadGesuQueue(token: String): Result<List<GesuQueueItem>> {
@@ -189,6 +227,34 @@ class HttpMaintenanceRequestApiClient(
                 )
 
                 parsePersonnelTaskResponse(json).getOrThrow()
+            }
+        }
+    }
+
+    override suspend fun loadReports(token: String, filters: ReportFilters): Result<List<ReportItem>> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                parseReportResponse(getJson("$baseUrl/reports/requests${filters.toQueryString()}", token)).getOrThrow()
+            }
+        }
+    }
+
+    private suspend fun submitFeedback(
+        token: String,
+        url: String,
+        draft: FeedbackDraft,
+        fallbackMessage: String,
+    ): Result<FeedbackResult> {
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val json = postJson(
+                    url = url,
+                    token = token,
+                    body = draft.toJson(),
+                    fallbackMessage = fallbackMessage,
+                )
+
+                parseFeedbackResponse(json).getOrThrow()
             }
         }
     }

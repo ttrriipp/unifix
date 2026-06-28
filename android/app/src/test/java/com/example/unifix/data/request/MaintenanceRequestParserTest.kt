@@ -265,4 +265,95 @@ class MaintenanceRequestParserTest {
         assertEquals("completed", result.getOrThrow().currentStatus)
         assertEquals("2026-06-28T11:30:00.000000Z", result.getOrThrow().completionDate)
     }
+
+    @Test
+    fun feedbackDraftValidation_requiresRatingForConfirmation() {
+        val draft = FeedbackDraft(isSatisfactory = true)
+
+        assertEquals(listOf("Rating is required."), draft.validationErrors())
+    }
+
+    @Test
+    fun feedbackDraftValidation_requiresRemarksForReopen() {
+        val draft = FeedbackDraft(isSatisfactory = false, rating = 2)
+
+        assertEquals(listOf("Remarks are required when reopening work."), draft.validationErrors())
+    }
+
+    @Test
+    fun feedbackDraftJson_includesConfirmationFields() {
+        val draft = FeedbackDraft(isSatisfactory = true, rating = 5, remarks = "Resolved quickly.")
+
+        val json = draft.toJson()
+
+        assertTrue(json.contains(""""rating": 5"""))
+        assertTrue(json.contains(""""remarks": "Resolved quickly.""""))
+    }
+
+    @Test
+    fun parsePicRequestsResponse_readsCompletedRequests() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 41,
+                  "request_number": "MR-2026-PIC-001",
+                  "office_id": 2,
+                  "category_id": 5,
+                  "location_building": "CEA Building",
+                  "room_area": "Room 201",
+                  "description": "Light fixture is flickering.",
+                  "urgency_level": "normal",
+                  "current_status": "completed",
+                  "contact_person": "Office PIC",
+                  "contact_number": "09170000001",
+                  "completion_date": "2026-06-28T11:00:00.000000Z"
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parsePicRequestsResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("completed", result.getOrThrow().single().currentStatus)
+        assertEquals("2026-06-28T11:00:00.000000Z", result.getOrThrow().single().completionDate)
+    }
+
+    @Test
+    fun parseReportResponse_readsActionMaterialsAndFeedback() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 41,
+                  "request_number": "MR-2026-REPORT-010",
+                  "office": "College of Engineering and Architecture",
+                  "category": "Electrical",
+                  "assigned_to": "Maintenance Personnel",
+                  "location_building": "CEA Building",
+                  "room_area": "Room 201",
+                  "description": "Light fixture is flickering.",
+                  "status": "confirmed",
+                  "priority": "emergency",
+                  "created_at": "2026-06-10T08:00:00.000000Z",
+                  "scheduled_at": "2026-06-10T09:00:00.000000Z",
+                  "completion_date": "2026-06-10T11:00:00.000000Z",
+                  "action_taken": "Replaced light fixture.",
+                  "materials": [
+                    {"material_name": "LED tube", "quantity": 1, "unit": "pc", "remarks": null}
+                  ],
+                  "feedback": {"is_satisfactory": true, "rating": 5, "remarks": "Working well."}
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parseReportResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("MR-2026-REPORT-010", result.getOrThrow().single().requestNumber)
+        assertEquals("LED tube", result.getOrThrow().single().materials.single().materialName)
+        assertEquals(5, result.getOrThrow().single().feedback?.rating)
+    }
 }

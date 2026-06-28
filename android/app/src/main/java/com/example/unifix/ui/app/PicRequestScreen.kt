@@ -45,8 +45,11 @@ fun PicRequestPanel(
     var loadError by rememberSaveable { mutableStateOf<String?>(null) }
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var isSubmitting by rememberSaveable { mutableStateOf(false) }
+    var isFeedbackSaving by rememberSaveable { mutableStateOf(false) }
     var formMessage by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedFeedbackRequestId by rememberSaveable { mutableStateOf<Long?>(null) }
     val recentRequests = remember { mutableStateListOf<MaintenanceRequestSummary>() }
+    val selectedFeedbackRequest = recentRequests.firstOrNull { it.id == selectedFeedbackRequestId }
 
     LaunchedEffect(token) {
         if (token == null) {
@@ -59,6 +62,12 @@ fun PicRequestPanel(
         maintenanceRequestApiClient.loadMasterData(token)
             .onSuccess { masterData = it }
             .onFailure { loadError = it.message ?: "Unable to load offices and categories." }
+        maintenanceRequestApiClient.loadPicRequests(token)
+            .onSuccess {
+                recentRequests.clear()
+                recentRequests.addAll(it)
+            }
+            .onFailure { loadError = it.message ?: "Unable to load your requests." }
         isLoading = false
     }
 
@@ -126,9 +135,55 @@ fun PicRequestPanel(
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 recentRequests.forEach { request ->
-                    RecentRequestRow(request = request)
+                    RecentRequestRow(
+                        request = request,
+                        isSelected = request.id == selectedFeedbackRequestId,
+                        onSelect = { selectedFeedbackRequestId = request.id },
+                    )
                 }
             }
+        }
+
+        if (selectedFeedbackRequest != null) {
+            PicFeedbackPanel(
+                request = selectedFeedbackRequest,
+                isSaving = isFeedbackSaving,
+                onSubmit = { draft ->
+                    val errors = draft.validationErrors()
+                    if (errors.isNotEmpty()) {
+                        formMessage = errors.first()
+                        return@PicFeedbackPanel
+                    }
+
+                    if (token == null) {
+                        formMessage = "Preview mode: feedback is available after login."
+                        return@PicFeedbackPanel
+                    }
+
+                    isFeedbackSaving = true
+                    formMessage = null
+                    coroutineScope.launch {
+                        val result = if (draft.isSatisfactory) {
+                            maintenanceRequestApiClient.confirmRequest(token, selectedFeedbackRequest.id, draft)
+                        } else {
+                            maintenanceRequestApiClient.reopenRequest(token, selectedFeedbackRequest.id, draft)
+                        }
+
+                        result
+                            .onSuccess { feedback ->
+                                val index = recentRequests.indexOfFirst { it.id == feedback.requestId }
+                                if (index >= 0) {
+                                    recentRequests[index] = recentRequests[index].copy(currentStatus = feedback.currentStatus)
+                                }
+                                formMessage = "Feedback saved for ${feedback.requestNumber}."
+                            }
+                            .onFailure {
+                                formMessage = it.message ?: "Unable to save feedback."
+                            }
+                        isFeedbackSaving = false
+                    }
+                },
+            )
         }
     }
 }
