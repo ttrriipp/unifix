@@ -468,15 +468,21 @@ private fun parseReportItem(json: String): ReportItem {
                 remarks = optionalJsonString(material, "remarks"),
             )
         },
-        feedback = if (feedbackJson.trimStart().startsWith(": null")) {
-            null
-        } else {
-            ReportFeedback(
-                isSatisfactory = requiredJsonBoolean(feedbackJson, "is_satisfactory"),
-                rating = optionalJsonInt(feedbackJson, "rating"),
-                remarks = optionalJsonString(feedbackJson, "remarks"),
-            )
-        },
+        feedback = parseOptionalReportFeedback(feedbackJson),
+    )
+}
+
+private fun parseOptionalReportFeedback(json: String): ReportFeedback? {
+    val trimmed = json.trimStart()
+
+    if (trimmed.isBlank() || trimmed.startsWith(": null") || !trimmed.contains(""""is_satisfactory"""")) {
+        return null
+    }
+
+    return ReportFeedback(
+        isSatisfactory = requiredJsonBoolean(json, "is_satisfactory"),
+        rating = optionalJsonInt(json, "rating"),
+        remarks = optionalJsonString(json, "remarks"),
     )
 }
 

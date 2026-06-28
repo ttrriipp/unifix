@@ -1,6 +1,7 @@
 package com.example.unifix.data.request
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -355,5 +356,72 @@ class MaintenanceRequestParserTest {
         assertEquals("MR-2026-REPORT-010", result.getOrThrow().single().requestNumber)
         assertEquals("LED tube", result.getOrThrow().single().materials.single().materialName)
         assertEquals(5, result.getOrThrow().single().feedback?.rating)
+    }
+
+    @Test
+    fun parseReportResponse_allowsRowsWithoutFeedback() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 42,
+                  "request_number": "MR-2026-REPORT-011",
+                  "office": "College of Engineering and Architecture",
+                  "category": "Electrical",
+                  "assigned_to": null,
+                  "location_building": "CEA Building",
+                  "room_area": "Room 201",
+                  "description": "Light fixture is flickering.",
+                  "status": "submitted",
+                  "priority": null,
+                  "created_at": "2026-06-10T08:00:00.000000Z",
+                  "scheduled_at": null,
+                  "completion_date": null,
+                  "action_taken": null,
+                  "materials": [],
+                  "feedback": null
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parseReportResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("MR-2026-REPORT-011", result.getOrThrow().single().requestNumber)
+        assertNull(result.getOrThrow().single().feedback)
+    }
+
+    @Test
+    fun parseReportResponse_allowsRowsWithMissingFeedbackField() {
+        val json = """
+            {
+              "data": [
+                {
+                  "id": 43,
+                  "request_number": "MR-2026-REPORT-012",
+                  "office": "College of Engineering and Architecture",
+                  "category": "Electrical",
+                  "assigned_to": null,
+                  "location_building": "CEA Building",
+                  "room_area": "Room 201",
+                  "description": "Light fixture is flickering.",
+                  "status": "submitted",
+                  "priority": null,
+                  "created_at": "2026-06-10T08:00:00.000000Z",
+                  "scheduled_at": null,
+                  "completion_date": null,
+                  "action_taken": null,
+                  "materials": []
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val result = parseReportResponse(json)
+
+        assertTrue(result.isSuccess)
+        assertEquals("MR-2026-REPORT-012", result.getOrThrow().single().requestNumber)
+        assertNull(result.getOrThrow().single().feedback)
     }
 }
