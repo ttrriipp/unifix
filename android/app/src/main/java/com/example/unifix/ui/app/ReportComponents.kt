@@ -1,5 +1,6 @@
 package com.example.unifix.ui.app
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +14,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +35,8 @@ internal fun ReportFilterPanel(
     onFiltersChange: (ReportFilters) -> Unit,
     onApply: () -> Unit,
 ) {
+    var expanded by rememberSaveable { mutableStateOf(true) }
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -39,45 +47,58 @@ internal fun ReportFilterPanel(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = "Filters",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Date From", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Date To", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
+                Text(
+                    text = "Filters",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Collapse" else "Expand")
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Status", filters.status, { onFiltersChange(filters.copy(status = it)) })
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Priority", filters.priority, { onFiltersChange(filters.copy(priority = it)) })
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Date From", filters.dateFrom, { onFiltersChange(filters.copy(dateFrom = it)) })
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Date To", filters.dateTo, { onFiltersChange(filters.copy(dateTo = it)) })
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Status", filters.status, { onFiltersChange(filters.copy(status = it)) })
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Priority", filters.priority, { onFiltersChange(filters.copy(priority = it)) })
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Office ID", filters.officeId, { onFiltersChange(filters.copy(officeId = it)) })
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            FormTextField("Category ID", filters.categoryId, { onFiltersChange(filters.copy(categoryId = it)) })
+                        }
+                    }
+                    FormTextField("Personnel ID", filters.personnelId, { onFiltersChange(filters.copy(personnelId = it)) })
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Office ID", filters.officeId, { onFiltersChange(filters.copy(officeId = it)) })
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    FormTextField("Category ID", filters.categoryId, { onFiltersChange(filters.copy(categoryId = it)) })
-                }
-            }
-            FormTextField("Personnel ID", filters.personnelId, { onFiltersChange(filters.copy(personnelId = it)) })
             Button(
                 onClick = onApply,
                 enabled = !isLoading,
