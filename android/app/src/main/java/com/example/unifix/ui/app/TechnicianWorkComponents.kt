@@ -25,7 +25,7 @@ import com.example.unifix.data.request.PersonnelTaskItem
 import com.example.unifix.data.request.WorkUpdateDraft
 
 @Composable
-internal fun PersonnelWorkPanel(
+internal fun TechnicianWorkPanel(
     task: PersonnelTaskItem,
     hasRecordedAction: Boolean,
     isSaving: Boolean,

@@ -92,7 +92,7 @@ fun CoordinatorQueueFlow(
                         subtitle = "No submitted or active requests are waiting.",
                     )
                 } else {
-                    GesuQueueList(
+                    CoordinatorQueueList(
                         queue = queue,
                         selectedRequest = selectedRequest,
                         onSelect = { item ->

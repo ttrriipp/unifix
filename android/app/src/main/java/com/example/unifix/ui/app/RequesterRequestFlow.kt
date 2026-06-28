@@ -30,7 +30,7 @@ import com.example.unifix.data.request.validationErrors
 import kotlinx.coroutines.launch
 
 @Composable
-fun PicRequestPanel(
+fun RequesterRequestPanel(
     screen: AppScreen,
     session: AuthSession?,
     maintenanceRequestApiClient: MaintenanceRequestApiClient,
@@ -175,19 +175,19 @@ fun PicRequestPanel(
                 )
 
                 if (selectedFeedbackRequest != null) {
-                    PicFeedbackPanel(
+                    RequesterFeedbackPanel(
                         request = selectedFeedbackRequest,
                         isSaving = isFeedbackSaving,
                         onSubmit = { draft ->
                             val errors = draft.validationErrors()
                             if (errors.isNotEmpty()) {
                                 formMessage = errors.first()
-                                return@PicFeedbackPanel
+                                return@RequesterFeedbackPanel
                             }
 
                             if (token == null) {
                                 formMessage = "Preview mode: feedback is available after login."
-                                return@PicFeedbackPanel
+                                return@RequesterFeedbackPanel
                             }
 
                             isFeedbackSaving = true

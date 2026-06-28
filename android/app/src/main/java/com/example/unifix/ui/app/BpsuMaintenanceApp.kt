@@ -418,7 +418,7 @@ private fun RoleScreenContent(
         AppScreen.RequesterNewRequest,
         AppScreen.RequesterRequests,
         AppScreen.RequesterRequestDetail,
-        AppScreen.RequesterFeedback -> PicRequestPanel(
+        AppScreen.RequesterFeedback -> RequesterRequestPanel(
             screen = screen,
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,

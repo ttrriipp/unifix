@@ -85,7 +85,7 @@ fun TechnicianTaskFlow(
                         subtitle = "Scheduled tasks assigned to your account will appear here.",
                     )
                 } else {
-                    PersonnelTaskList(
+                    TechnicianTaskList(
                         tasks = tasks,
                         selectedTask = selectedTask,
                         onSelect = { task ->
@@ -102,14 +102,14 @@ fun TechnicianTaskFlow(
                 if (selectedTask == null) {
                     InfoBanner("Select a task from the list.", type = BannerType.Info)
                 } else {
-                    PersonnelWorkPanel(
+                    TechnicianWorkPanel(
                         task = selectedTask,
                         hasRecordedAction = hasRecordedAction,
                         isSaving = isSaving,
                         onStart = { remarks ->
                             if (token == null) {
                                 message = "Preview mode: start action is available after login."
-                                return@PersonnelWorkPanel
+                                return@TechnicianWorkPanel
                             }
                             isSaving = true
                             coroutineScope.launch {
@@ -126,11 +126,11 @@ fun TechnicianTaskFlow(
                             val errors = draft.validationErrors()
                             if (errors.isNotEmpty()) {
                                 message = errors.first()
-                                return@PersonnelWorkPanel
+                                return@TechnicianWorkPanel
                             }
                             if (token == null) {
                                 message = "Preview mode: work update is available after login."
-                                return@PersonnelWorkPanel
+                                return@TechnicianWorkPanel
                             }
                             isSaving = true
                             coroutineScope.launch {
@@ -146,7 +146,7 @@ fun TechnicianTaskFlow(
                         onComplete = { remarks ->
                             if (token == null) {
                                 message = "Preview mode: completion is available after login."
-                                return@PersonnelWorkPanel
+                                return@TechnicianWorkPanel
                             }
                             isSaving = true
                             coroutineScope.launch {

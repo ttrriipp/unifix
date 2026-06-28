@@ -33,7 +33,7 @@ import com.example.unifix.data.request.MaintenanceRequestSummary
 import com.example.unifix.ui.theme.BpsuGold
 
 @Composable
-internal fun PicFeedbackPanel(
+internal fun RequesterFeedbackPanel(
     request: MaintenanceRequestSummary,
     isSaving: Boolean,
     onSubmit: (FeedbackDraft) -> Unit,

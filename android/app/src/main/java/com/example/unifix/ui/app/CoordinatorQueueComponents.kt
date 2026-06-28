@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,27 +16,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.unifix.data.request.PersonnelTaskItem
+import com.example.unifix.data.request.GesuQueueItem
 
 @Composable
-internal fun PersonnelTaskList(
-    tasks: List<PersonnelTaskItem>,
-    selectedTask: PersonnelTaskItem?,
-    onSelect: (PersonnelTaskItem) -> Unit,
+internal fun CoordinatorQueueList(
+    queue: List<GesuQueueItem>,
+    selectedRequest: GesuQueueItem?,
+    onSelect: (GesuQueueItem) -> Unit,
 ) {
-    if (tasks.isEmpty()) {
-        EmptyState(
-            icon = Icons.Outlined.Inbox,
-            title = "No tasks assigned",
-            subtitle = "Scheduled tasks assigned to your account will appear here.",
-        )
+    if (queue.isEmpty()) {
+        // Empty state handled by caller
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            tasks.forEach { task ->
-                PersonnelTaskCard(
-                    task = task,
-                    isSelected = task.id == selectedTask?.id,
-                    onSelect = { onSelect(task) },
+            queue.forEach { item ->
+                QueueItemCard(
+                    item = item,
+                    isSelected = item.id == selectedRequest?.id,
+                    onSelect = { onSelect(item) },
                 )
             }
         }
@@ -46,7 +40,7 @@ internal fun PersonnelTaskList(
 }
 
 @Composable
-private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSelect: () -> Unit) {
+private fun QueueItemCard(item: GesuQueueItem, isSelected: Boolean, onSelect: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -69,35 +63,36 @@ private fun PersonnelTaskCard(task: PersonnelTaskItem, isSelected: Boolean, onSe
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = task.requestNumber,
+                    text = item.requestNumber,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PriorityBadge(priority = task.priorityLevel.orEmpty())
-                    StatusChip(status = task.currentStatus)
+                    PriorityBadge(priority = item.effectivePriority())
+                    StatusChip(status = item.currentStatus)
                 }
             }
             Text(
-                text = task.description,
+                text = item.description,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${task.office.orEmpty()} • ${task.locationBuilding} • ${task.roomArea}",
+                text = "${item.office.orEmpty()} • ${item.locationBuilding} • ${item.roomArea}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!task.scheduledAt.isNullOrBlank()) {
-                DetailField(label = "Scheduled", value = task.scheduledAt)
-            }
             TextButton(onClick = onSelect) {
-                Text(if (isSelected) "Selected" else "Review Work")
+                Text(if (isSelected) "Selected" else "Review")
             }
         }
     }
+}
+
+internal fun GesuQueueItem.effectivePriority(): String {
+    return priorityLevel ?: urgencyLevel
 }
