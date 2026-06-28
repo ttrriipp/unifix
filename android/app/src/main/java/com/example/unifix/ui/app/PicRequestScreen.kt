@@ -76,7 +76,7 @@ fun PicRequestPanel(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (isLoading) {
-            InfoBanner("Loading offices and categories…", type = BannerType.Info)
+            LoadingContent("Loading offices and categories…")
         }
 
         if (loadError != null) {

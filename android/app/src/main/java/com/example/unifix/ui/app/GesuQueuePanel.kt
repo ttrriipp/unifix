@@ -75,7 +75,7 @@ fun CoordinatorQueueFlow(
                 )
 
                 if (isLoading) {
-                    InfoBanner("Loading request queue…", type = BannerType.Info)
+                    LoadingContent("Loading request queue…")
                 }
 
                 if (actionMessage != null) {

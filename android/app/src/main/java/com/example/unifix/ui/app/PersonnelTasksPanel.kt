@@ -68,7 +68,7 @@ fun TechnicianTaskFlow(
                 )
 
                 if (isLoading) {
-                    InfoBanner("Loading assigned tasks…", type = BannerType.Info)
+                    LoadingContent("Loading assigned tasks…")
                 }
 
                 if (message != null) {
