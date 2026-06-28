@@ -106,10 +106,17 @@ class HttpMaintenanceRequestApiClient(
         val context = appContext
         if (context != null) {
             val uri = android.net.Uri.parse(draft.photoPath)
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val extension = when {
+                mimeType.contains("png") -> "png"
+                mimeType.contains("gif") -> "gif"
+                mimeType.contains("webp") -> "webp"
+                else -> "jpg"
+            }
             context.contentResolver.openInputStream(uri)?.use { input ->
                 outputStream.write("--$boundary\r\n".toByteArray())
-                outputStream.write("Content-Disposition: form-data; name=\"photo_path\"; filename=\"photo.jpg\"\r\n".toByteArray())
-                outputStream.write("Content-Type: image/jpeg\r\n\r\n".toByteArray())
+                outputStream.write("Content-Disposition: form-data; name=\"photo_path\"; filename=\"photo.$extension\"\r\n".toByteArray())
+                outputStream.write("Content-Type: $mimeType\r\n\r\n".toByteArray())
                 input.copyTo(outputStream)
                 outputStream.write("\r\n".toByteArray())
             }
