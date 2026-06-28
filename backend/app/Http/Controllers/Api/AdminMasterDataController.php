@@ -33,6 +33,7 @@ class AdminMasterDataController extends Controller
             'role_id' => ['required', 'exists:roles,id'],
             'office_id' => ['required', 'exists:offices,id'],
             'contact_number' => ['nullable', 'string', 'max:255'],
+            'specialization' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
         ]);
 
@@ -57,6 +58,7 @@ class AdminMasterDataController extends Controller
             'role_id' => ['sometimes', 'required', 'exists:roles,id'],
             'office_id' => ['sometimes', 'required', 'exists:offices,id'],
             'contact_number' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'specialization' => ['sometimes', 'nullable', 'string', 'max:255'],
             'status' => ['sometimes', 'required', Rule::in(['active', 'inactive'])],
         ]);
 
@@ -148,6 +150,7 @@ class AdminMasterDataController extends Controller
             'office' => $user->office?->name,
             'office_id' => $user->office_id,
             'contact_number' => $user->contact_number,
+            'specialization' => $user->specialization,
             'status' => $user->status,
         ];
     }

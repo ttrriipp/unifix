@@ -29,11 +29,13 @@ import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
@@ -548,6 +550,9 @@ private fun RoleScreenContent(
             session = session,
             maintenanceRequestApiClient = maintenanceRequestApiClient,
         )
+        AppScreen.AdminUsers -> AdminUsersScreen(
+            session = session,
+        )
         AppScreen.TechnicianTasks,
         AppScreen.TechnicianTaskDetail -> TechnicianTaskFlow(
             screen = screen,
@@ -720,6 +725,7 @@ private fun bottomNavItems(role: UserRole): List<BottomNavItem> {
         )
         UserRole.ADMIN -> listOf(
             BottomNavItem(AppScreen.AdminReports, "Reports", Icons.Outlined.Assessment, Icons.Filled.Assessment, isHome = true),
+            BottomNavItem(AppScreen.AdminUsers, "Users", Icons.Outlined.Group, Icons.Filled.Group),
             BottomNavItem(AppScreen.AdminAccount, "Account", Icons.Outlined.Person, Icons.Filled.Person),
         )
     }
@@ -750,6 +756,7 @@ private fun screenTitle(screen: AppScreen): String {
         AppScreen.TechnicianTaskDetail -> "Task Detail"
         AppScreen.TechnicianAccount -> "Account"
         AppScreen.AdminReports -> "Reports"
+        AppScreen.AdminUsers -> "Users"
         AppScreen.AdminAccount -> "Account"
     }
 }

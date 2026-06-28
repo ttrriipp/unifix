@@ -26,6 +26,7 @@ enum class AppScreen {
     TechnicianTaskDetail,
     TechnicianAccount,
     AdminReports,
+    AdminUsers,
     AdminAccount,
 }
 
@@ -73,6 +74,7 @@ fun parentScreen(screen: AppScreen): AppScreen? {
         AppScreen.TechnicianTasks,
         AppScreen.TechnicianAccount,
         AppScreen.AdminReports,
+        AppScreen.AdminUsers,
         AppScreen.AdminAccount -> null
     }
 }
