@@ -1,6 +1,7 @@
 package com.example.unifix.ui.app
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -242,8 +243,12 @@ private fun DatePickerField(
 
 @Composable
 internal fun ReportRow(report: ReportItem) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded },
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -273,42 +278,74 @@ internal fun ReportRow(report: ReportItem) {
             Text(
                 text = report.description,
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
+                maxLines = if (expanded) Int.MAX_VALUE else 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ReportDetails(report)
+            // Compact: office/category line
+            if (!report.office.isNullOrBlank() || !report.category.isNullOrBlank()) {
+                Text(
+                    text = listOfNotNull(report.office, report.category).joinToString(" • "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            // Expanded details
+            AnimatedVisibility(visible = expanded) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ReportExpandedDetails(report)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun ReportDetails(report: ReportItem) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (!report.office.isNullOrBlank() || !report.category.isNullOrBlank()) {
-            Text(
-                text = listOfNotNull(report.office, report.category).joinToString(" • "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+private fun ReportExpandedDetails(report: ReportItem) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (!report.assignedTo.isNullOrBlank()) {
-            DetailField(label = "Personnel", value = report.assignedTo)
+            DetailField(label = "Assigned Technician", value = report.assignedTo)
         }
         if (report.actionTaken.isNotBlank()) {
             DetailField(label = "Action Taken", value = report.actionTaken)
         }
         if (report.materials.isNotEmpty()) {
             DetailField(
-                label = "Materials",
-                value = report.materials.joinToString(", ") { "${it.materialName} ${it.quantity} ${it.unit}" },
+                label = "Materials Used",
+                value = report.materials.joinToString("\n") { "• ${it.materialName} — ${it.quantity} ${it.unit}" },
             )
         }
         if (report.feedback != null) {
-            DetailField(
-                label = "Feedback",
-                value = "Rating: ${report.feedback.rating ?: "—"} • ${report.feedback.remarks.orEmpty()}",
-            )
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "Requester Feedback",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "Rating: ${report.feedback.rating ?: "—"}/5",
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        if (!report.feedback.remarks.isNullOrBlank()) {
+                            Text(
+                                text = "• ${report.feedback.remarks}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
