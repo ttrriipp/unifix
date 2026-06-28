@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.unifix.data.request.PersonnelTaskItem
@@ -102,6 +103,19 @@ private fun TaskInfoHeader(task: PersonnelTaskItem) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+
+            // Photo
+            if (!task.photoPath.isNullOrBlank()) {
+                coil.compose.AsyncImage(
+                    model = buildTechnicianPhotoUrl(task.photoPath),
+                    contentDescription = "Request photo",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(MaterialTheme.shapes.medium),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+            }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
@@ -399,4 +413,9 @@ private fun formatScheduleDisplay(raw: String): String {
     } catch (_: Exception) {
         raw.take(16).replace("T", " ")
     }
+}
+
+private fun buildTechnicianPhotoUrl(photoPath: String): String {
+    val baseUrl = DefaultApiBaseUrl.removeSuffix("/api/v1").removeSuffix("/api")
+    return "$baseUrl/storage/$photoPath"
 }

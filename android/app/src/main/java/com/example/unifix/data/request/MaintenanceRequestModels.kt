@@ -65,6 +65,7 @@ data class GesuQueueItem(
     val assignedToName: String?,
     val scheduledAt: String?,
     val createdAt: String?,
+    val photoPath: String? = null,
 )
 
 data class GesuAssessmentDraft(
@@ -98,6 +99,7 @@ data class PersonnelTaskItem(
     val currentStatus: String,
     val scheduledAt: String?,
     val completionDate: String?,
+    val photoPath: String? = null,
 )
 
 data class MaterialDraft(
@@ -453,6 +455,7 @@ private fun parseGesuQueueItem(json: String): GesuQueueItem {
         assignedToName = optionalJsonString(json, "assigned_to_name"),
         scheduledAt = optionalJsonString(json, "scheduled_at"),
         createdAt = optionalJsonString(json, "created_at"),
+        photoPath = optionalJsonString(json, "photo_path"),
     )
 }
 
@@ -469,6 +472,7 @@ private fun parsePersonnelTaskItem(json: String): PersonnelTaskItem {
         currentStatus = requiredJsonString(json, "current_status"),
         scheduledAt = optionalJsonString(json, "scheduled_at"),
         completionDate = optionalJsonString(json, "completion_date"),
+        photoPath = optionalJsonString(json, "photo_path"),
     )
 }
 

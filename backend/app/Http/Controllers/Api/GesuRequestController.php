@@ -212,6 +212,7 @@ class GesuRequestController extends Controller
             'assigned_to_name' => $maintenanceRequest->assignedTo?->name,
             'scheduled_at' => $maintenanceRequest->scheduled_at?->toISOString(),
             'created_at' => $maintenanceRequest->created_at?->toISOString(),
+            'photo_path' => $maintenanceRequest->photo_path,
         ];
     }
 }

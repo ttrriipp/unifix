@@ -207,6 +207,7 @@ class PersonnelTaskController extends Controller
             'current_status' => $maintenanceRequest->current_status,
             'scheduled_at' => $maintenanceRequest->scheduled_at?->toISOString(),
             'completion_date' => $maintenanceRequest->completion_date?->toISOString(),
+            'photo_path' => $maintenanceRequest->photo_path,
         ];
     }
 }
