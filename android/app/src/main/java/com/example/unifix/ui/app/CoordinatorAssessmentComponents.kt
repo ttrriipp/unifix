@@ -52,7 +52,7 @@ internal fun AssessmentPanel(
         // Status-based action section
         when (item.currentStatus) {
             "submitted" -> ReceiveSection(isSaving = isSaving, onReceive = onReceive)
-            "received" -> AssessSection(item = item, isSaving = isSaving, onAssess = onAssess)
+            "received", "reopened" -> AssessSection(item = item, isSaving = isSaving, onAssess = onAssess)
             "assessed" -> {
                 InfoBanner("Request has been assessed. Ready to schedule.", type = BannerType.Success)
             }

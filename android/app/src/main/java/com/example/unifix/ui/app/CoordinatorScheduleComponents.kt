@@ -218,7 +218,7 @@ internal fun SchedulePanel(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                enabled = !isSaving && item.currentStatus == "assessed" && selectedDate.isNotBlank(),
+                enabled = !isSaving && item.currentStatus in listOf("assessed", "reopened") && selectedDate.isNotBlank(),
                 shape = MaterialTheme.shapes.medium,
             ) {
                 Text("Schedule Request", style = MaterialTheme.typography.labelLarge)

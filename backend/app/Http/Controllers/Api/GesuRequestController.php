@@ -94,7 +94,7 @@ class GesuRequestController extends Controller
 
     public function assess(Request $request, MaintenanceRequest $maintenanceRequest)
     {
-        abort_if($maintenanceRequest->current_status !== 'received', 422, 'Only received requests can be assessed.');
+        abort_if(! in_array($maintenanceRequest->current_status, ['received', 'reopened']), 422, 'Only received or reopened requests can be assessed.');
 
         $data = $request->validate([
             'priority_level' => ['required', Rule::in(['low', 'normal', 'high', 'emergency'])],
@@ -127,7 +127,7 @@ class GesuRequestController extends Controller
 
     public function schedule(Request $request, MaintenanceRequest $maintenanceRequest)
     {
-        abort_if($maintenanceRequest->current_status !== 'assessed', 422, 'Only assessed requests can be scheduled.');
+        abort_if(! in_array($maintenanceRequest->current_status, ['assessed', 'reopened']), 422, 'Only assessed or reopened requests can be scheduled.');
 
         $data = $request->validate([
             'assigned_to_user_id' => ['required', 'integer'],

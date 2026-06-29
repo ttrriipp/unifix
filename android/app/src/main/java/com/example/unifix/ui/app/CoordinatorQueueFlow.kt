@@ -147,8 +147,8 @@ fun CoordinatorQueueFlow(
                         )
                     }
 
-                    // Navigate to scheduling if assessed
-                    if (selectedRequest.currentStatus == "assessed") {
+                    // Navigate to scheduling if assessed or reopened
+                    if (selectedRequest.currentStatus in listOf("assessed", "reopened")) {
                         HomeActionCard(
                             icon = Icons.AutoMirrored.Outlined.Assignment,
                             title = "Schedule & Assign",
