@@ -90,14 +90,14 @@ test('gesu can schedule assessed requests and assign active personnel', function
     $this->withToken($token)
         ->patchJson("/api/v1/gesu/requests/{$requestId}/schedule", [
             'assigned_to_user_id' => $personnel->id,
-            'scheduled_at' => '2026-06-28 09:30:00',
+            'scheduled_at' => '2026-07-15 09:30:00',
             'schedule_remarks' => 'Assign for morning repair.',
         ])
         ->assertOk()
         ->assertJsonPath('data.current_status', 'scheduled')
         ->assertJsonPath('data.assigned_to_id', $personnel->id)
         ->assertJsonPath('data.assigned_to_name', $personnel->name)
-        ->assertJsonPath('data.scheduled_at', '2026-06-28T09:30:00.000000Z');
+        ->assertJsonPath('data.scheduled_at', '2026-07-15T09:30:00.000000Z');
 
     $this->assertDatabaseHas('maintenance_requests', [
         'id' => $requestId,
@@ -182,11 +182,11 @@ test('personnel can query only their assigned scheduled tasks', function () {
 
     DB::table('maintenance_requests')->where('id', $assignedRequestId)->update([
         'assigned_to_user_id' => $personnel->id,
-        'scheduled_at' => '2026-06-28 09:30:00',
+        'scheduled_at' => '2026-07-15 09:30:00',
     ]);
     DB::table('maintenance_requests')->where('id', $otherRequestId)->update([
         'assigned_to_user_id' => $otherPersonnel->id,
-        'scheduled_at' => '2026-06-28 10:30:00',
+        'scheduled_at' => '2026-07-15 10:30:00',
     ]);
 
     $token = $personnel->createToken('test-device')->plainTextToken;
@@ -214,7 +214,7 @@ test('non gesu users cannot schedule requests', function () {
     $this->withToken($token)
         ->patchJson("/api/v1/gesu/requests/{$requestId}/schedule", [
             'assigned_to_user_id' => $pic->id,
-            'scheduled_at' => '2026-06-28 09:30:00',
+            'scheduled_at' => '2026-07-15 09:30:00',
         ])
         ->assertForbidden();
 });

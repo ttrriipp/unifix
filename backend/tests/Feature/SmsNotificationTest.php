@@ -167,7 +167,7 @@ test('request workflow events create sms logs with durable delivery metadata', f
         ->withToken($gesuToken)
         ->patchJson("/api/v1/gesu/requests/{$requestId}/schedule", [
             'assigned_to_user_id' => $personnel->id,
-            'scheduled_at' => '2026-06-28 09:30:00',
+            'scheduled_at' => '2026-07-15 09:30:00',
         ])
         ->assertOk();
 

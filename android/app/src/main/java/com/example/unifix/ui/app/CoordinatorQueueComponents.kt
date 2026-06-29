@@ -50,8 +50,8 @@ internal fun CoordinatorQueueList(
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var selectedOffice by rememberSaveable { mutableStateOf("") }
-    val tabs = listOf("All", "Submitted", "Received", "Assessed", "Scheduled")
-    val statusFilters = listOf("", "submitted", "received", "assessed", "scheduled")
+    val tabs = listOf("All", "Submitted", "Received", "Assessed", "Scheduled", "Reopened")
+    val statusFilters = listOf("", "submitted", "received", "assessed", "scheduled", "reopened")
 
     // Apply both status and office filters
     val filteredQueue = queue.filter { item ->

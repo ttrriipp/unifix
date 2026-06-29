@@ -21,7 +21,7 @@ class GesuRequestController extends Controller
     {
         $requests = MaintenanceRequest::query()
             ->with(['office', 'category', 'requestedBy'])
-            ->whereIn('current_status', ['submitted', 'received', 'assessed'])
+            ->whereIn('current_status', ['submitted', 'received', 'assessed', 'reopened'])
             ->orderByRaw("
                 CASE COALESCE(priority_level, urgency_level)
                     WHEN 'emergency' THEN 1
